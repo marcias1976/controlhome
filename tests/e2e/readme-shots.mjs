@@ -11,6 +11,8 @@ const word = s => EN.reduce((t, [pl, en]) => t.split(pl).join(en), s);
 const tr = o => { for (const k of Object.keys(o)) { if (typeof o[k] === 'string') { if (!/^[a-z_]+\.[a-z0-9_]+$/.test(o[k])) o[k] = word(o[k]); } else if (o[k] && typeof o[k] === 'object') tr(o[k]); } return o; };
 tr(AREAS); tr(ENTITIES); tr(STATES);
 const CARD = tr(JSON.parse(JSON.stringify(SETTINGS.card)));
+// równy rząd pod separatorem: gniazdko, termostat i telewizor na tej samej wysokości
+Object.assign(CARD.layoutCard.salon.q8, { 'climate.salon': [3, 8], 'media_player.salon_tv': [5, 8] });
 import { mockHA } from './mock-route.mjs';
 const AUTH = JSON.stringify({ hassUrl: 'http://ha.test:8123', token: 'x' });
 const OUT = process.env.OUT_DIR || '.';
