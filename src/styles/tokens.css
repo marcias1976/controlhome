@@ -1,0 +1,1166 @@
+/* ControlHome 2 — tokeny wyglądu i poprawki powłoki.
+   Arkusze w legacy/ to wygląd ControlHome 1 przeniesiony bez zmian; tu rosną zmienne,
+   którymi w kolejnych etapach będzie sterował edytor wyglądu. */
+:root {
+  --ch-font: 'Inter', -apple-system, system-ui, sans-serif;
+  --ch-grid-max: 820px;
+}
+
+/* <ch-app> nie tworzy własnego pudełka — jego dzieci układają się wprost w <body>,
+   tak jak elementy starego index.html. */
+ch-app { display: contents; }
+ch-app > main { flex: 1 0 auto; width: 100%; }
+
+/* Przyciski nagłówka, których funkcje dojdą w kolejnych etapach */
+.theme-toggle:disabled { opacity: 0.35; cursor: default; pointer-events: auto; }
+
+.ch-logout { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ch-logout:hover { color: var(--text); }
+
+/* ===== Motyw (etap 3) =====
+   Zmienne ustawia edytor wyglądu (model/theme.ts → themeVars). Zapas w var(…, zapas) to wartość
+   z ControlHome 1, więc bez własnego motywu nic się nie zmienia. */
+html { font-family: var(--ch-font); font-size: var(--ch-font-size, 100%); }
+:root { --drawer-tint: var(--ch-aurora-tint); }     /* brak motywu → zmienna pusta → zapas z arkusza v1 */
+body::before {
+  background:
+    radial-gradient(ellipse 85% 75% at 0% 0%,     color-mix(in srgb, var(--ch-aurora-1, #4338ca) 50%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 100% 0%,   color-mix(in srgb, var(--ch-aurora-2, #a855f7) 42%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 85% 75% at 100% 100%, color-mix(in srgb, var(--ch-aurora-3, #ec4899) 32%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 0% 100%,   color-mix(in srgb, var(--ch-aurora-4, #6366f1) 34%, transparent) 0%, transparent 70%);
+}
+@media (max-width: 780px) {
+  .tile { border-radius: var(--ch-radius-narrow, 18px); }
+}
+
+/* Zakładka „Motyw” w panelu ☰ */
+.ch-themes .thumb { display: flex; align-items: flex-end; gap: 4px; padding: 7px; }
+.ch-themes .thumb i {
+  flex: 1; height: 46%; border-radius: var(--r, 6px);
+  background: color-mix(in srgb, var(--s) 82%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.ch-themes .thumb i:first-child { background: color-mix(in srgb, var(--a) 30%, var(--s)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 60%, transparent); }
+.ch-color-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.ch-color-row + .ch-color-row { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.ch-color-row label { flex: 1; min-width: 0; font-size: 0.86rem; color: var(--text-dim); }
+.ch-color-row input[type=color] {
+  appearance: none; -webkit-appearance: none; width: 34px; height: 34px; padding: 0; flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; background: none; cursor: pointer; overflow: hidden;
+}
+.ch-color-row input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.ch-color-row input[type=color]::-webkit-color-swatch { border: 0; }
+.ch-color-row input[type=color]::-moz-color-swatch { border: 0; }
+.ch-color-row .accent-hex-row { margin: 0; }
+.ch-color-row .accent-hex-row input { width: 96px; }
+.ch-seg-title { margin: 16px 0 0; font-size: 0.86rem; color: var(--text-dim); }
+.ch-look-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.ch-look-actions .bg-file-row { margin-top: 0; }
+
+/* ===== Panel ☰ — 4 zakładki, lista pokoi (etap 4) ===== */
+.ch-tabs4::before { width: calc((100% - 20px) / 4); }
+.ch-tabs4 button { padding-left: 4px; padding-right: 4px; }
+.ch-rooms { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.ch-room { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 12px; }
+.ch-room + .ch-room { box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06); }
+.ch-room-icon, .ch-room-btn {
+  flex: none; display: grid; place-items: center; border: 0; cursor: pointer; color: var(--text);
+  background: rgba(255, 255, 255, 0.08); transition: background 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ch-room-icon { width: 40px; height: 40px; border-radius: 12px; }
+.ch-room-btn { width: 34px; height: 34px; border-radius: 10px; background: none; color: var(--text-dim); }
+.ch-room-icon svg { width: 22px; height: 22px; fill: currentColor; }
+.ch-room-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.ch-room-icon:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.ch-room-btn:hover { background: rgba(255, 255, 255, 0.10); color: var(--text); }
+.ch-room-btn.danger:hover { background: rgba(214, 56, 56, 0.25); color: #ff8a8a; }
+.ch-room-icon:active, .ch-room-btn:active { transform: scale(0.92); }
+.ch-room-icon:focus-visible, .ch-room-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ch-room-main { flex: 1; min-width: 0; }
+.ch-room-name { font-size: 0.95rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-room-sub { font-size: 0.74rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-room.off .ch-room-icon, .ch-room.off .ch-room-main { opacity: 0.45; }
+.ch-room-add { width: 100%; }
+
+/* ===== Kreator pierwszego uruchomienia (etap 5) ===== */
+#wizard .popup-card { max-width: 460px; display: flex; flex-direction: column; max-height: min(92dvh, 720px); }
+.ch-wiz-dots { display: flex; gap: 6px; margin-bottom: 18px; }
+.ch-wiz-dots i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); transition: background 0.3s ease; }
+.ch-wiz-dots i.on { background: var(--accent); }
+.ch-wiz-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px 4px; }
+.ch-wiz-body h3 { margin: 2px 0 8px; font-size: 1.3rem; font-weight: 700; color: var(--text); }
+.ch-wiz-step { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.ch-wiz-logo { display: block; margin: 0 0 14px; }
+.ch-wiz-text { margin: 0 0 14px; font-size: 0.92rem; line-height: 1.5; color: var(--text-dim); }
+.ch-wiz-note { margin: 0 0 6px; padding: 12px 14px; border-radius: 12px; font-size: 0.88rem; line-height: 1.45; color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ch-wiz-list { display: flex; flex-direction: column; margin-bottom: 12px; }
+.ch-wiz-count { margin-left: auto; padding-left: 10px; font-size: 0.74rem; color: var(--text-dim); white-space: nowrap; }
+.ch-wiz-tips { margin: 6px 0 4px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ch-wiz-tips li { padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font-size: 0.88rem; line-height: 1.45; color: var(--text); }
+#wizard .modal-actions { margin-top: 16px; }
+#wizard .bg-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+
+/* ===== Bogate widżety (etap 6): termostat, roleta, odtwarzacz, kamera, pilot ===== */
+#rooms .tile.ch-rich {
+  flex-direction: column; align-items: stretch; gap: 0; padding: 12px 14px 10px; cursor: default; overflow: hidden;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+#rooms .tile.ch-rich:active { transform: none; }
+.ch-r-head { position: relative; z-index: 1; min-width: 0; flex: 0 0 auto; cursor: pointer; }
+.ch-r-main { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; gap: 8px; }
+.ch-r-big { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
+.ch-r-side { font-size: 13px; color: var(--text-dim); }
+.ch-r-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-top: auto; }
+.ch-r-btn {
+  flex: 1 1 0; min-width: 0; height: 36px; padding: 0; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.08); color: var(--text);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; font: inherit;
+  transition: background 0.15s ease, transform 0.08s ease; -webkit-tap-highlight-color: transparent;
+}
+.ch-r-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.ch-r-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.ch-r-btn:active { transform: scale(0.94); }
+.ch-r-btn:disabled { opacity: 0.32; cursor: default; transform: none; background: rgba(255, 255, 255, 0.08); }
+.ch-r-btn.main { background: color-mix(in srgb, var(--accent) 85%, transparent); color: rgba(0, 0, 0, 0.85); }
+.ch-r-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ch-r-val { flex: 1.3 1 0; min-width: 0; text-align: center; font-size: 17px; font-weight: 700; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ch-r-gap { flex: 0 0 4px; }
+#rooms .tile.ch-rich.unavailable { opacity: 0.55; }
+body.mh-editing .ch-r-btn, body.mh-editing .ch-r-head, body.mh-editing .ch-camera { cursor: default; }
+/* niski widżet (1 wiersz): nazwa i przyciski obok siebie */
+#rooms .tile.ch-rich.ch-h1 { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; }
+.ch-h1 .ch-r-head { flex: 1 1 auto; }
+.ch-h1 .ch-r-row { margin: 0; }
+.ch-h1 .ch-r-btn { flex: 0 0 36px; }
+.ch-h1 .ch-r-main, .ch-h1 .ch-range { display: none; }
+
+/* termostat: kolor mówi, co robi teraz */
+.ch-climate.tone-heat { --tone: 255, 138, 76; }
+.ch-climate.tone-cool { --tone: 90, 170, 255; }
+.ch-climate.tone-idle { --tone: 170, 170, 182; }
+#rooms .tile.ch-climate.lit {
+  background: linear-gradient(160deg, rgba(var(--tone), 0.20), rgba(var(--tone), 0.04) 72%),
+    color-mix(in srgb, color-mix(in srgb, var(--accent) 9%, var(--card)) var(--tile-a, 100%), transparent);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(var(--tone), 0.16);
+}
+.ch-climate.tone-heat .ch-r-big, .ch-climate.tone-cool .ch-r-big { color: rgb(var(--tone)); }
+.ch-clim-hero { justify-content: space-between; }
+.ch-clim-now { font-size: 34px; font-weight: 800; line-height: 1.05; color: var(--text); font-variant-numeric: tabular-nums; }
+.ch-clim-hero[data-tone="heat"] .ch-clim-now { color: rgb(255, 138, 76); }
+.ch-clim-hero[data-tone="cool"] .ch-clim-now { color: rgb(90, 170, 255); }
+.ch-stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 4px; border-radius: 16px; background: rgba(0, 0, 0, 0.22); }
+.ch-stepper button { width: 42px; height: 42px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+.ch-stepper button:hover { background: rgba(255, 255, 255, 0.18); }
+.ch-stepper button:disabled { opacity: 0.35; cursor: default; }
+.ch-stepper b { min-width: 68px; text-align: center; font-size: 19px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* roleta: „żaluzja” opada z góry kafelka tak nisko, jak jest zamknięta */
+#rooms .tile.ch-cover::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none;
+  height: calc((100 - var(--pos, 0)) * 1%);
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0 6px, rgba(255, 255, 255, 0.02) 6px 8px);
+  transition: height 0.4s ease;
+}
+.ch-range {
+  -webkit-appearance: none; appearance: none; position: relative; z-index: 1; flex: 0 0 auto; width: 100%; height: 26px; margin: auto 0 8px; border-radius: 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 78%, transparent) calc(var(--pos, 0) * 1%), rgba(255, 255, 255, 0.12) calc(var(--pos, 0) * 1%));
+  cursor: pointer; touch-action: pan-y;
+}
+.ch-range::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 18px; border-radius: 3px; background: rgba(255, 255, 255, 0.92); }
+.ch-range::-moz-range-thumb { width: 6px; height: 18px; border: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.92); }
+.ch-range::-moz-range-track { background: transparent; }
+.ch-range:disabled { opacity: 0.45; cursor: default; }
+.ch-range + .ch-r-row { margin-top: 0; }
+
+/* odtwarzacz: okładka wtapia się z prawej */
+.ch-art {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; background-size: cover; background-position: center; opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 95%); mask-image: linear-gradient(90deg, transparent 12%, #000 95%);
+}
+.ch-media-title { display: block; flex: 0 0 auto; margin: auto 0 8px; font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-media .ch-r-row { margin-top: 0; }
+.ch-media-art { width: 52px; height: 52px; flex-shrink: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.08) center / cover; }
+.ch-media-art[hidden] { display: none; }
+.ch-mute { margin: -6px 0 18px; }
+
+/* kamera */
+#rooms .tile.ch-camera { padding: 0; cursor: pointer; background: #0c0c10; }
+.ch-cam-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.ch-cam-none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-dim); }
+.ch-cam-none svg { width: 40px; height: 40px; fill: currentColor; opacity: 0.5; }
+.ch-cam-name {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 22px 14px 10px;
+  font-size: 14px; font-weight: 600; color: #fff; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7)); border-radius: 0 0 var(--radius) var(--radius);
+}
+.ch-cam-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-cam-name i { font-style: normal; font-weight: 500; opacity: 0.75; flex-shrink: 0; }
+.ch-cam-pop .popup-card { width: 100%; max-width: min(96vw, 1100px); }
+.ch-cam-live { display: block; width: 100%; min-height: 160px; max-height: 72dvh; object-fit: contain; border-radius: 14px; background: #000; }
+
+/* pilot */
+.ch-pad-grid {
+  position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; margin-top: 8px; gap: 8px;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+}
+.ch-pad .rmx { min-width: 0; padding: 2px; gap: 1px; border-radius: 14px; font-size: inherit; }
+.ch-pad .rmx .ic svg { width: var(--pad-ic, 26px); height: var(--pad-ic, 26px); }
+.ch-pad .rmx .lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 0.68rem; }
+.ch-pad .rmx:focus-visible { outline: 2px solid var(--raccent); outline-offset: 2px; }
+.ch-pad .rm-add { display: flex; background: transparent; border: 1px dashed rgba(255, 255, 255, 0.25); color: var(--text-dim); }
+body.mh-editing .ch-pad .rmx[data-i] { outline: 1px dashed rgba(255, 255, 255, 0.28); outline-offset: -1px; }
+.ch-pad-hint { grid-column: 1 / -1; align-self: center; text-align: center; font-size: 0.82rem; color: var(--text-dim); }
+/* w edycji przyciski pilota muszą dać się stuknąć: warstwa edycji nie zasłania, uchwyt idzie na górę */
+body.mh-editing .ch-pad .mh-edit { pointer-events: none; background: none; }
+body.mh-editing .ch-pad .mh-edit > * { pointer-events: auto; }
+body.mh-editing .ch-pad .mh-drag { top: 8px; left: auto; right: 8px; margin: 0; }
+body.mh-editing .ch-pad .rmx.empty { pointer-events: auto; cursor: pointer; }
+body.mh-editing .ch-pad .ch-r-head { padding-left: 56px; }
+.ch-pad .ch-r-head { cursor: default; }
+.ch-pad-move { justify-content: center; margin-top: 14px; color: var(--text-dim); font-size: 0.85rem; }
+.ch-json { min-height: 84px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.rme-pane[hidden], .rme-look[hidden] { display: none; }
+
+/* przełącznik kafelek ↔ widżet w trybie edycji */
+.mh-kind {
+  position: absolute; top: 6px; left: 36px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); color: #fff; cursor: pointer;
+}
+.mh-kind svg { width: 15px; height: 15px; fill: currentColor; }
+.mh-kind:hover { background: var(--accent); color: rgba(0, 0, 0, 0.85); }
+body.mh-editing .mh-room-pad { margin-left: 6px; }
+
+/* pogoda: wybór encji */
+.ch-wx-pick { max-width: 100%; padding: 2px 4px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ch-wx-pick option { color: #111; }
+#tts-engine { margin-top: 0; }
+
+/* Włączona karta: krawędź delikatniejsza niż w starym arkuszu (było 0.12 + 0.2 × siła), a całość
+   — krawędź, poświata wokół i światło w środku — idzie za suwakiem „Siła poświaty” (--glow-k, 1 = 100%). */
+body.ch-glow #rooms .tile.card-tile.lit {
+  box-shadow:
+    var(--shadow),
+    0 0 22px rgba(var(--c), calc(0.45 * var(--gi) * var(--glow-k, 1))),
+    inset 0 0 0 1px rgba(var(--c), calc(0.03 + (0.04 + 0.09 * var(--gi)) * var(--glow-k, 1)));
+}
+body.ch-glow #rooms .tile.card-tile.lit::before { opacity: calc(var(--gi) * var(--glow-k, 1)); }
+
+/* Pola w oknach i panelu: bez ramki. Aktywne pole poznaje się po jaśniejszym wypełnieniu
+   i miękkiej poświacie w kolorze akcentu — zamiast cienkiej kolorowej kreski. */
+.modal-input, .tts-textarea, .accent-hex-row input {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.07);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.modal-input:focus, .tts-textarea:focus, .accent-hex-row input:focus {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.10));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.modal-input.invalid, .accent-hex-row input.invalid {
+  border-color: transparent;
+  background: rgba(255, 68, 68, 0.16);
+  box-shadow: 0 0 0 4px rgba(255, 68, 68, 0.14);
+}
+
+/* ===== Panel edycji =====
+   Komputer: kolumna z prawej; telefon: arkusz od dołu. Bez ramek — warstwy odróżnia wypełnienie i cień. */
+.ch-panel {
+  position: fixed; z-index: 45; display: flex; flex-direction: column; gap: 12px;
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  left: 0; right: 0; bottom: 0; height: min(64vh, 620px);
+  padding: 6px 14px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  /* wysuwa się i chowa płynnie, tak jak lewe menu */
+  transform: translateY(105%); visibility: hidden;
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.42s;
+}
+.ch-panel.open { transform: none; visibility: visible; transition-delay: 0s; }
+@keyframes ch-panel-item { from { opacity: 0; transform: translateX(26px); } }
+.ch-panel.open > :not(.ch-panel-grab) { animation: ch-panel-item 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ch-panel.open > :nth-child(2) { animation-delay: 0.08s; }
+.ch-panel.open > :nth-child(3) { animation-delay: 0.12s; }
+.ch-panel.open > :nth-child(4) { animation-delay: 0.16s; }
+.ch-panel.open > :nth-child(5) { animation-delay: 0.20s; }
+.stage { transition: padding 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .ch-panel, .stage { transition: none; } .ch-panel.open > * { animation: none !important; } }
+.ch-panel.min { height: calc(82px + env(safe-area-inset-bottom)); overflow: hidden; }
+.ch-panel.min > :not(.ch-panel-grab):not(.ch-panel-head) { display: none; }
+.ch-panel-grab { display: flex; justify-content: center; width: 100%; padding: 6px 0 2px; background: none; border: 0; cursor: pointer; }
+.ch-panel-grab span { width: 44px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); }
+body.ch-panel-open .stage { padding-bottom: min(64vh, 620px); }
+body.ch-panel-open.ch-panel-min .stage { padding-bottom: 96px; }
+body.ch-panel-open .fab-off, body.ch-panel-open .page-footer { display: none; }
+
+.ch-panel-head { display: flex; align-items: center; gap: 12px; }
+.ch-panel-title { flex: 1; min-width: 0; }
+.ch-panel-title h3 { margin: 0; font-size: 1.18rem; font-weight: 700; letter-spacing: -0.01em; }
+.ch-panel-title span { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-panel-done { flex-shrink: 0; min-height: 40px; padding: 0 20px; }
+
+/* pokój, którego dotyczy panel */
+.ch-panel-rooms, .ch-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px; flex-shrink: 0; }
+.ch-panel-rooms::-webkit-scrollbar, .ch-chips::-webkit-scrollbar { display: none; }
+.ch-panel-rooms button, .ch-chips button {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; height: 38px; padding: 0 14px;
+  border: 0; border-radius: 19px; background: rgba(255, 255, 255, 0.07); color: var(--text-dim);
+  font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+.ch-panel-rooms button svg { width: 18px; height: 18px; fill: currentColor; }
+.ch-panel-rooms button:hover, .ch-chips button:hover { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.ch-panel-rooms button.active { background: var(--accent); color: rgba(0, 0, 0, 0.86); }
+.ch-chips button { height: 32px; padding: 0 13px; font-size: 0.8rem; }
+.ch-chips button.active { background: rgba(255, 255, 255, 0.92); color: rgba(0, 0, 0, 0.86); }
+.ch-panel-tabs { margin: 0; flex-shrink: 0; }
+.ch-panel-tabs button { flex: 1; min-height: 38px; }
+
+.ch-panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -14px; padding: 2px 14px 8px; display: flex; flex-direction: column; gap: 18px; }
+.ch-panel-sec { display: flex; flex-direction: column; gap: 10px; }
+.ch-panel-sec .mh-hint { margin: 0 2px; }
+.ch-panel-sec-title { display: flex; align-items: baseline; gap: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); padding: 0 2px; }
+.ch-panel-sec-title span { font-weight: 600; letter-spacing: 0; opacity: 0.7; }
+.ch-panel-search { width: 100%; }
+.ch-panel-info { font-size: 0.74rem; color: var(--text-dim); padding: 0 2px; }
+.ch-panel-empty { padding: 26px 12px; text-align: center; color: var(--text-dim); font-size: 0.88rem; }
+
+/* duże przyciski „nowy element” */
+.ch-new-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ch-new-row.two { grid-template-columns: repeat(2, 1fr); }
+.ch-new {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; padding: 12px 8px;
+  border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.07); color: var(--text);
+  font: inherit; cursor: pointer; transition: background 0.18s ease, transform 0.12s ease;
+}
+.ch-new svg { width: 26px; height: 26px; fill: var(--accent); }
+.ch-new b { font-size: 0.84rem; font-weight: 600; text-align: center; line-height: 1.2; }
+.ch-new:hover { background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.08)); }
+.ch-new:active { transform: scale(0.97); }
+.ch-new:disabled { opacity: 0.38; cursor: default; }
+.ch-new:disabled:hover { background: rgba(255, 255, 255, 0.07); }
+.ch-new.flat { flex-direction: row; min-height: 52px; gap: 10px; }
+.ch-new.flat svg { width: 22px; height: 22px; }
+
+/* wiersze list */
+.ch-list { display: flex; flex-direction: column; gap: 4px; }
+.ch-row { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 8px 8px 10px; border-radius: 16px; transition: background 0.15s ease; }
+.ch-row:hover { background: rgba(255, 255, 255, 0.06); }
+.ch-row.added { opacity: 0.5; }
+.ch-row-ico { flex-shrink: 0; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.05)); }
+.ch-row-ico svg { width: 21px; height: 21px; fill: var(--accent); }
+.ch-row-main { flex: 1; min-width: 0; }
+.ch-row-name { font-size: 0.94rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-row-sub { margin-top: 2px; font-size: 0.76rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-row-tag { flex-shrink: 0; font-size: 0.72rem; font-weight: 600; color: var(--text-dim); padding: 4px 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.ch-row-tag.ok { background: none; padding-right: 4px; }
+.ch-row-btn {
+  flex-shrink: 0; width: 40px; height: 40px; border: 0; border-radius: 13px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.08); color: var(--text); cursor: pointer; transition: background 0.15s ease, transform 0.12s ease;
+}
+.ch-row-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.ch-row-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.ch-row-btn:active { transform: scale(0.92); }
+.ch-row-btn.add { background: var(--accent); color: rgba(0, 0, 0, 0.86); }
+.ch-row-btn.add:hover { filter: brightness(1.1); }
+.ch-row-btn.on { background: var(--accent); color: rgba(0, 0, 0, 0.86); }
+.ch-row-btn.del:hover { background: #d63838; color: #fff; }
+
+/* element wskazany w panelu */
+#rooms .ch-hl { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent), 0 18px 44px rgba(0, 0, 0, 0.5) !important; transform: scale(1.02); z-index: 3; }
+
+/* tryb edycji bez kreskowanych ramek: pigułki i pokoje w pasku poznaje się po wypełnieniu */
+body.mh-editing .sensor-pill { outline: none; background: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.08)); }
+body.mh-editing .mh-nav-scroll .mh-nav-btn[data-view] { outline: none; }
+body.mh-editing .mh-edit { outline: none; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.mh-edit-hint { display: none !important; }
+
+@media (min-width: 1100px) {
+  .ch-panel {
+    left: auto; top: 66px; right: 14px; bottom: 14px; width: 384px; height: auto;
+    padding: 16px 16px 14px; border-radius: 26px; transform: translateX(calc(100% + 30px));
+  }
+  .ch-panel.min { height: auto; overflow: visible; }
+  .ch-panel.min > :not(.ch-panel-grab):not(.ch-panel-head) { display: revert; }
+  .ch-panel-grab { display: none; }
+  .ch-panel-rooms, .ch-chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+  .ch-panel-body { margin: 0 -8px; padding: 2px 8px 4px; }
+  body.ch-panel-open .stage, body.ch-panel-open.ch-panel-min .stage { padding-bottom: 0; padding-right: 412px; }
+}
+
+/* Na kafelku zostają tylko uchwyty: ⠿ w rogu (nie zasłania treści) i ◢. Usuwanie i reszta — w panelu. */
+body.mh-editing .mh-x, body.mh-editing .mh-kind, body.mh-editing .mh-sep-name, body.mh-editing .mh-size,
+body.mh-editing .mh-pill-x, body.mh-editing .mh-pill-bell { display: none; }
+body.mh-editing .sensor-pill { padding-right: 12px; cursor: pointer; }
+body.mh-editing #rooms .tile, body.mh-editing .mh-sep { cursor: pointer; }
+.mh-drag { top: 8px; left: auto; right: 8px; margin: 0; width: 34px; height: 34px; border-radius: 11px; font-size: 16px;
+  background: color-mix(in srgb, var(--accent) 85%, #000); color: rgba(0, 0, 0, 0.82); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.mh-sep .mh-drag { top: 50%; margin-top: -17px; }
+.mh-cells i { border: 0 !important; background: rgba(255, 255, 255, 0.035); }
+.ch-row.sel { background: color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.06)); }
+body.mh-editing .group.ch-target > .group-header h2 { color: var(--accent); }
+body.mh-editing .sensor-pill, body.mh-editing .sensor-pill.badge-mode { padding-right: 12px; outline: none; border-radius: 999px; }
+
+/* Nagłówek: ☰ (lewe menu) przy lewej krawędzi, ✎ (prawy panel) przy prawej — przycisk po tej stronie,
+   z której wysuwa się panel. Logo, pogoda i pokoje na środku; zegar przy ołówku. */
+#edit-btn, #settings-btn { flex-shrink: 0; }
+body.rm-compact #settings-btn { order: -1; margin-left: 0; }
+body.rm-one .hdr-clip, body.rm-two .hdr-clip {
+  max-width: none; padding-left: 18px; padding-right: 18px;
+  display: grid; grid-template-columns: auto minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr) auto; align-items: center;
+}
+body.rm-one .hdr-clip > *, body.rm-two .hdr-clip > *, body.rm-one .hdr-inner > *, body.rm-two .hdr-inner > * { grid-row: 1; }
+body.rm-two #settings-btn, body.rm-one #settings-btn { grid-column: 1; margin: 0; width: 34px; height: 34px; border-radius: 10px; }
+body.rm-two #settings-btn::before, body.rm-one #settings-btn::before { display: none; }
+body.rm-two .hdr-left, body.rm-one .hdr-left { grid-column: 2; justify-self: start; margin-left: 14px; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.14); }
+body.rm-two #mh-nav, body.rm-one #mh-nav { grid-column: 3; margin: 0; padding: 0; border-left: 0; }
+body.rm-two #clock, body.rm-one #clock { grid-column: 4; justify-self: end; align-items: center; margin: 0; padding: 0; border-left: 0; }
+#clock .hdr-sep { align-self: stretch; width: 1px; min-height: 22px; background: rgba(255, 255, 255, 0.14); margin: 0 4px; }
+#clock .theme-toggle { width: 34px; height: 34px; border-radius: 10px; }
+#clock .theme-toggle svg { width: 18px; height: 18px; }
+body.rm-two #edit-btn, body.rm-one #edit-btn { grid-column: 5; margin-left: 16px; width: 34px; height: 34px; border-radius: 10px; }
+body.rm-two #edit-btn svg, body.rm-one #edit-btn svg, body.rm-two #settings-btn svg, body.rm-one #settings-btn svg { width: 18px; height: 18px; }
+
+/* Lewe menu: nagłówek ze strzałką zwijania; paski przewijania w panelach o połowę węższe. */
+.ch-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 24px 14px; flex-shrink: 0; }
+.ch-drawer-head h3 { margin: 0; font-size: 1.18rem; font-weight: 700; letter-spacing: -0.01em; }
+/* Chrome/Safari: własny pasek 4 px (scrollbar-width wyłączyłby te reguły); Firefox: thin */
+@supports not selector(::-webkit-scrollbar) { #settings *, .ch-panel * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.16) transparent; } }
+#settings ::-webkit-scrollbar, .ch-panel ::-webkit-scrollbar { width: 4px; height: 4px; }
+#settings ::-webkit-scrollbar-thumb, .ch-panel ::-webkit-scrollbar-thumb { border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+
+/* Komputer: oba boczne panele są przyklejone do nagłówka i krawędzi ekranu — zaczynają się tuż pod nagłówkiem,
+   mają tę samą wysokość i to samo szkło; wysuwają się spod krawędzi, nie „wiszą” osobno. */
+@media (min-width: 1100px) {
+  #settings { inset: var(--hdr-h, 51px) 0 0 0; height: auto; }
+  #settings .popup-card { height: 100%; border-radius: 0; padding-top: 18px; box-shadow: 20px 0 60px rgba(0, 0, 0, 0.45); }
+  .ch-panel {
+    top: var(--hdr-h, 51px); right: 0; bottom: 0; width: 430px; border-radius: 0; padding: 18px 20px 16px;
+    background:
+      linear-gradient(200deg, color-mix(in srgb, var(--drawer-tint, #3b3470) 38%, transparent), transparent 70%),
+      color-mix(in srgb, var(--drawer-tint, #3b3470) 14%, rgba(12, 12, 16, 0.84));
+    -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%);
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
+    transform: translateX(calc(100% + 40px));
+  }
+  .ch-panel.open { transform: none; }
+  /* Panel odsuwa kafelki tylko o tyle, ile trzeba, żeby ich nie zasłonił; na szerokim ekranie (≥ ok. 1730 px) wcale. */
+  body.ch-panel-open .stage, body.ch-panel-open.ch-panel-min .stage { padding-right: clamp(24px, calc(1750px - 100vw), 446px); }
+}
+/* Chrome dziedziczy scrollbar-color z <html> i wtedy pomija ::-webkit-scrollbar — w panelach wracamy do „auto”, żeby zadziałało 4 px. */
+@supports selector(::-webkit-scrollbar) { #settings, #settings *, .ch-panel, .ch-panel * { scrollbar-color: auto; scrollbar-width: auto; } }
+/* Pasek pokoi: wygaszenie prawej krawędzi ma zakrywać tylko to, co się nie mieści — ostatnia ikona dostaje zapas. */
+.mh-nav-scroll { padding-right: 24px; }
+
+/* Lewe menu: każda grupa ustawień to osobna karta z tytułem — bez poziomych kresek między grupami i wierszami. */
+#settings .bg-sec {
+  margin: 0 0 14px; padding: 16px 16px 18px; border: 0; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.055);
+}
+#settings .bg-sec + .bg-sec { margin-top: 0; padding-top: 16px; border-top: 0; }
+#settings .bg-sec > :last-child { margin-bottom: 0; }
+#settings .bg-sec-title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 12px;
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text);
+}
+#settings .bg-sec-title span { text-transform: none; letter-spacing: 0; }
+#settings .bg-slider + .bg-slider, #settings .ch-color-row + .ch-color-row, #settings .accent-row + .accent-row { border-top: 0; }
+#settings .bg-slider { padding: 10px 0; }
+#settings .drawer-body { padding-left: 16px; padding-right: 16px; }
+#settings .settings-tabs, .ch-drawer-head { margin-left: 16px; margin-right: 16px; }
+/* wybrany motyw / tapeta: miękka poświata zamiast cienkiej obwódki */
+.bg-preset.active .thumb { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 38%, transparent), 0 8px 22px rgba(0, 0, 0, 0.35); }
+.bg-preset.active .name { color: var(--text); font-weight: 700; }
+
+/* Zakładka Akcenty w kartach: najpierw wybór pokoju, potem jego kolor; bez kresek i obwódek. */
+#settings .tile-transp-sec, #settings .cc-style-sec, #settings .accent-rooms { margin: 0; padding-top: 0; border: 0; }
+#settings .bg-sec.cc-style-sec { margin: 0 0 14px; padding: 16px 16px 18px; }
+#settings .tile-transp-sec .tts-volume-row { border: 0; }
+#settings .accent-rooms { margin-bottom: 14px; display: flex; flex-direction: column; gap: 4px; }
+#settings .accent-row.active { outline: none; background: color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.08)); }
+#settings .bg-sec-title .target { color: var(--text-dim); font-weight: 600; }
+#settings .tile-transp-sec .tts-volume-row, #settings .tile-transp-sec .tts-volume-row + .tts-volume-row { padding: 8px 0; border: 0; }
+#settings .accent-row.active, #settings .accent-row.selected, #settings .accent-row.current { outline: none; }
+
+/* Pigułki pokoju zawsze w jednym wierszu: obok nazwy, dosunięte do prawej; gdy się nie mieszczą — przewijane w bok.
+   Na wąskim ekranie dostają własny wiersz pod nazwą. */
+.group-sensors { display: flex; flex-wrap: nowrap; flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 8px 4px; margin: -8px -4px -8px auto; }
+.group-sensors::-webkit-scrollbar { display: none; }
+.group-sensors > * { flex-shrink: 0; }
+.group-sensors > :first-child { margin-left: auto; }
+@media (max-width: 780px) {
+  .group-header { flex-wrap: wrap; }
+  .group-sensors { flex: 1 0 100%; margin: 0 -4px; }
+  .group-sensors > :first-child { margin-left: 0; }
+}
+/* pionowa kreska także między godziną a ołówkiem */
+body.rm-two #edit-btn, body.rm-one #edit-btn { position: relative; margin-left: 29px; }
+body.rm-two #edit-btn::before, body.rm-one #edit-btn::before { content: ''; position: absolute; left: -15px; top: 6px; bottom: 6px; width: 1px; background: rgba(255, 255, 255, 0.14); }
+/* pigułki przewijane w bok: miękkie wygaszenie prawej krawędzi zamiast ostrego cięcia */
+.group-sensors { padding-right: 16px; margin-right: -4px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+/* Poświata ikon pokoi nie może być przycinana przez przewijany pasek — pasek dostaje zapas dookoła. */
+@media (min-width: 1100px) { .mh-nav-scroll { padding: 14px 24px 14px 12px; margin: -14px 0 -14px -12px; } }
+
+/* Sterowanie pokoju w górnym nagłówku (komputer, widok jednego pokoju): ⏻ timer ikona głośnik nazwa licznik. */
+.hdr-sep { align-self: stretch; width: 1px; min-height: 22px; background: rgba(255, 255, 255, 0.14); margin: 0 6px; flex-shrink: 0; }
+.group-header.hdr-room { padding: 0; margin: 0; gap: 10px; min-width: 0; }
+.group-header.hdr-room .icon { width: 26px; height: 26px; }
+.group-header.hdr-room .room-icon { width: 22px; height: 22px; }
+.group-header.hdr-room h2 { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.group-header.hdr-room .room-timer svg { width: 20px; height: 20px; }
+/* w pokoju zostaje sam wiersz pigułek, na całą szerokość */
+.group-header.ch-moved { padding-top: 18px; min-height: 0; }
+.group-header.ch-moved:not(:has(.group-sensors)) { display: none; }
+.group-header.ch-moved .group-sensors { margin-left: -4px; }
+.group-header.ch-moved .group-sensors > :first-child { margin-left: 0; }
+/* nagłówek na komputerze o 6 px wyższy (było 7 + 9 px odstępu) */
+body.rm-one .hdr-clip, body.rm-two .hdr-clip { padding-top: 11px; padding-bottom: 11px; }
+
+/* Suwak „Zaokrąglenie kafelków” obejmuje też pola i przyciski na kafelku (KOLOR, jasność, akcje, +/−, przyciski pilota).
+   Klasy na <body> są tylko przy wartości innej niż domyślna — domyślny wygląd zostaje nietknięty. */
+body.ch-tile-r #rooms :is(.cc-color, .cc-bri, .action-btn, .icon-wrap, .ch-r-btn, .rmx, .ch-stepper button, .cc-tmr) { border-radius: var(--tile-in-r) !important; }
+body.ch-tile-r #rooms .ch-range { border-radius: calc(var(--tile-in-r) * 0.7) !important; }
+
+/* Suwak „Zaokrąglenie przycisków i okien”: nagłówek, oba panele, okna, pigułki i sceny. */
+body.ch-ui-r :is(.theme-toggle, .mh-nav-btn, .modal-btn, .modal-input, .tts-textarea, .accent-hex-row input, .cc-seg button, .settings-tabs button,
+  .ch-row-btn, .ch-row-ico, .ch-chips button, .ch-panel-rooms button, .scene-chip, .sensor-pill, .mh-drag, .accent-row, .cc-chip, .fab-off,
+  .popup-color, .icon-cell, .mh-pick, .ch-drawer-close) { border-radius: var(--ui-r) !important; }
+body.ch-ui-r :is(.cc-seg, .settings-tabs, .ch-row, .ch-new, .bg-preset .thumb) { border-radius: calc(var(--ui-r) + 4px) !important; }
+body.ch-ui-r #settings .bg-sec, body.ch-ui-r .popup-overlay:not(#settings) .popup-card { border-radius: calc(var(--ui-r) + 8px) !important; }
+
+/* Nagłówek (komputer), układ docelowy:
+   ☰ | logo …… [sterowanie pokoju — pole stałej szerokości, równo z lewą krawędzią kafelków] | pokoje …… pogoda | data godzina | ✎
+   Środek ma szerokość treści (820 px) i stoi dokładnie nad nią; boki są równe, więc środek nie pływa. */
+body.rm-one .hdr-clip, body.rm-two .hdr-clip {
+  grid-template-columns: auto minmax(max-content, 1fr) minmax(0, 300px) minmax(0, 520px) minmax(max-content, 1fr) auto;
+}
+body.rm-two #settings-btn, body.rm-one #settings-btn { grid-column: 1; margin-right: 29px; position: relative; }
+body.rm-two #settings-btn::after, body.rm-one #settings-btn::after { content: ''; position: absolute; right: -15px; top: 6px; bottom: 6px; width: 1px; background: rgba(255, 255, 255, 0.14); }
+body.rm-two .hdr-left, body.rm-one .hdr-left { grid-column: 2; margin-left: 0; padding-left: 0; border-left: 0; }
+body.rm-two .hdr-room, body.rm-one .hdr-room { grid-column: 3; justify-self: stretch; padding-left: var(--hdr-room-pad, 24px); overflow: hidden; }
+body.rm-two #mh-nav, body.rm-one #mh-nav { grid-column: 3 / 5; justify-self: center; }
+body.rm-two header.has-room #mh-nav, body.rm-one header.has-room #mh-nav { grid-column: 4; justify-self: start; margin-left: 14px; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.14); }
+body.rm-two #clock, body.rm-one #clock { grid-column: 5; }
+body.rm-two #edit-btn, body.rm-one #edit-btn { grid-column: 6; }
+.group-header.hdr-room h2 { flex: 0 1 auto; min-width: 0; }
+.group-header.hdr-room .group-count { flex-shrink: 0; white-space: nowrap; }
+/* Dashboard (wszystkie pokoje): pigułki pokoju w drugim wierszu, pod nazwą — jeden wiersz, od lewej. */
+#rooms:not(.single) .group-header { flex-wrap: wrap; row-gap: 10px; }
+#rooms:not(.single) .group-sensors { flex: 1 0 100%; margin: 0 -4px; }
+#rooms:not(.single) .group-sensors > :first-child { margin-left: 0; }
+/* Ikona Dashboard: na prawym końcu środkowej części, równo z prawą krawędzią kafelków, przed nią pionowa kreska. */
+body.rm-two #mh-nav, body.rm-one #mh-nav { grid-column: 3 / 5; justify-self: stretch; padding: 0 24px; }
+body.rm-two header.has-room #mh-nav, body.rm-one header.has-room #mh-nav { grid-column: 4; justify-self: stretch; padding-right: 24px; }
+body.rm-two #mh-nav .mh-nav-dash, body.rm-one #mh-nav .mh-nav-dash { order: 2; margin-left: auto; position: relative; flex-shrink: 0; }
+body.rm-two #mh-nav .mh-nav-dash::before, body.rm-one #mh-nav .mh-nav-dash::before { content: ''; position: absolute; left: -10px; top: 6px; bottom: 6px; width: 1px; background: rgba(255, 255, 255, 0.14); }
+body.rm-two #mh-nav .mh-nav-scroll, body.rm-one #mh-nav .mh-nav-scroll { order: 1; flex: 0 1 auto; margin-left: -12px; margin-right: 8px; }
+/* Węższy ekran: żeby środek dalej stał równo nad kafelkami, znika napis „ControlHome” i data (zostaje logo i godzina). */
+@media (min-width: 1100px) and (max-width: 1420px) { .hdr-left h1, #clock-date { display: none; } }
+
+/* Lista rozwijana (czcionka): przycisk z bieżącą wartością, lista wysuwa się pod nim; pozycje w swoim kroju. */
+.ch-select { position: relative; margin-top: 8px; }
+.ch-select-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; padding: 0 12px 0 16px;
+  border: 0; border-radius: 14px; background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 1rem; font-weight: 600; cursor: pointer;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.ch-select-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.ch-select-btn svg { width: 22px; height: 22px; fill: var(--text-dim); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ch-select.open .ch-select-btn { background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.10)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+.ch-select.open .ch-select-btn svg { transform: rotate(180deg); }
+.ch-select-list {
+  display: grid; grid-template-rows: 0fr; overflow: hidden; opacity: 0; margin-top: 0; border-radius: 14px; background: rgba(0, 0, 0, 0.22);
+  transition: grid-template-rows 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, margin-top 0.28s ease, padding 0.28s ease; padding: 0 4px;
+}
+.ch-select-list > * { min-height: 0; }
+.ch-select.open .ch-select-list { display: flex; flex-direction: column; gap: 2px; opacity: 1; margin-top: 8px; padding: 4px; }
+.ch-select-list button {
+  display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--text-dim); font-size: 1rem; font-weight: 500; text-align: left; cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+}
+.ch-select:not(.open) .ch-select-list button { display: none; }
+.ch-select-list button:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+.ch-select-list button.active { background: var(--accent); color: rgba(0, 0, 0, 0.86); font-weight: 700; }
+body.ch-ui-r :is(.ch-select-btn, .ch-select-list, .ch-select-list button) { border-radius: var(--ui-r) !important; }
+/* Pilot, termostat i roleta to pole z przyciskami — samo pole nie reaguje na najechanie, podświetlają się tylko przyciski. */
+#rooms .tile:is(.ch-pad, .ch-climate:not(.lit), .ch-cover:not(.lit)):hover {
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 9%, var(--card)) var(--tile-a, 100%), transparent);
+}
+
+/* Pilot: sam tekst na przycisku — większy i wyraźny, skaluje się z rozmiarem ikon. */
+.ch-pad .rmx .lbl.solo { font-size: calc(var(--pad-ic, 26px) * 0.56); font-weight: 700; letter-spacing: 0.02em; }
+
+.rme-sub { margin: 14px 2px 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); }
+/* Kafelki z własnymi przyciskami (pilot, termostat, roleta, odtwarzacz): przy kliknięciu „wciska się” tylko przycisk, nie całe pole. */
+#rooms .tile.ch-rich.ch-rich:active:not(.x), #rooms .tile.ch-rich.ch-rich:active:not(:has(.tile-actions:active)) { transform: none; }
+.ch-pad .rmx { transition: transform 0.12s ease, background 0.15s ease, filter 0.15s ease; }
+.ch-pad .rmx:active, .ch-pad .rmx.flash { transform: scale(0.9); }
+/* Przyciski na dole okien: równej szerokości, na całą szerokość okna (zamiast zbitych przy prawej krawędzi). */
+.modal-actions { justify-content: center; }
+.modal-actions > .modal-btn:not([hidden]) { flex: 1 1 0; min-width: 0; text-align: center; justify-content: center; }
+/* Komputer: okna z formularzami (pilot, przycisk pilota, timer, termostat, odtwarzacz, pytania, ikony) szersze i z oddechem —
+   na telefonie zostają wąskie, bo tam liczy się każdy piksel. */
+@media (min-width: 900px) {
+  :is(#pad-new, #pad-settings, #pad-button, #room-timer, #climate-popup, #media-popup, #tts-popup, #prompt-modal, #app-modal, #choice-modal) .popup-card {
+    max-width: 560px; padding: 32px 34px 28px;
+  }
+  #icon-picker .popup-card { max-width: 720px; padding: 32px 34px 28px; }
+  #icon-picker .icon-picker-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; max-height: min(56dvh, 520px); }
+  #icon-picker .icon-cell { aspect-ratio: 1; }
+  #icon-picker .icon-cell svg { width: 28px; height: 28px; }
+  .cc-pop .popup-header { margin-bottom: 22px; }
+  .cc-pop .cc-sec { margin-bottom: 24px; }
+  .cc-pop .cc-sec + .cc-sec { padding-top: 24px; }
+  .cc-pop .cc-sec-t { margin-bottom: 12px; }
+  .cc-pop .modal-input { min-height: 48px; padding-left: 16px; padding-right: 16px; font-size: 1rem; }
+  .cc-pop .cc-seg { padding: 5px; gap: 8px; }
+  .cc-pop .cc-seg button { padding: 12px 14px; font-size: 0.95rem; }
+  .cc-pop .rme-row { gap: 12px; margin-bottom: 12px; }
+  .cc-pop .rme-pane .modal-input { margin-bottom: 12px; }
+  .cc-pop .tts-textarea.ch-json { min-height: 130px; }
+  .cc-pop .mh-hint { margin-top: 10px; line-height: 1.5; }
+  .cc-pop .modal-actions { margin-top: 28px; gap: 12px; }
+  .cc-pop .modal-actions .modal-btn { min-height: 48px; font-size: 0.95rem; }
+}
+@media (min-width: 900px) {
+  .cc-pop .cc-seg button { padding: 12px 6px; white-space: nowrap; }
+  #icon-picker .modal-actions { margin-top: 20px; gap: 12px; }
+  #icon-picker .modal-actions .modal-btn { min-height: 48px; font-size: 0.95rem; }
+  #icon-picker .modal-input { min-height: 48px; font-size: 1rem; }
+}
+
+/* Pilot bez tła: same przyciski na tle aplikacji — każdy przycisk wygląda jak mały kafelek. Ikona nigdy nie wychodzi poza przycisk. */
+.ch-pad .rmx { overflow: hidden; }
+.ch-pad .rmx .ic svg { max-width: 100%; max-height: 100%; }
+#rooms .tile.ch-pad.ch-bare, #rooms .tile.ch-pad.ch-bare:hover { background: transparent; box-shadow: none; padding: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#rooms .tile.ch-pad.ch-bare .ch-r-head { display: none; }
+#rooms .tile.ch-pad.ch-bare .ch-pad-grid { margin-top: 0; gap: 10px; }
+.ch-pad.ch-bare .rmx:not(.empty):not(.nav):not(.ok):not(.power) {
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 9%, var(--card)) var(--tile-a, 100%), transparent); box-shadow: var(--shadow);
+}
+.ch-pad.ch-bare .rmx:not(.empty):not(.nav):not(.ok):not(.power):hover { background: color-mix(in srgb, color-mix(in srgb, var(--accent) 22%, var(--card-hover)) var(--tile-a, 100%), transparent); }
+.ch-pad.ch-bare .rmx:not(.empty) { box-shadow: var(--shadow); border-radius: 16px; }
+body.mh-editing #rooms .tile.ch-pad.ch-bare { background: rgba(255, 255, 255, 0.04); }
+/* Pokój bez pigułek (np. same piloty): treść nie przykleja się do nagłówka aplikacji. */
+.group:has(> .group-header.ch-moved:not(:has(.group-sensors))) { padding-top: 30px; }
+.group-header.ch-moved { padding-top: 26px; }
+
+/* Okno koloru: przytrzymywane pole pulsuje wypełnieniem (bez cienkiej ramki), komunikat widać w oknie; dymki zawsze nad oknami. */
+.popup-color.editing { outline: none; background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+#color-popup .popup-color.picked { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.08)); }
+#color-popup .popup-color { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+#color-popup .popup-hint { font-size: 0.85rem; min-height: 22px; margin-top: 14px; }
+#color-popup .popup-divider { line-height: 1.4; text-wrap: balance; }
+.toast { z-index: 5000; }
+/* Sterowanie pokoju w nagłówku — większe: pole 340 px (środek dalej ma razem 820 px, równo z kafelkami). */
+body.rm-one .hdr-clip, body.rm-two .hdr-clip {
+  grid-template-columns: auto minmax(max-content, 1fr) minmax(0, 340px) minmax(0, 480px) minmax(max-content, 1fr) auto;
+}
+.group-header.hdr-room { gap: 12px; }
+.group-header.hdr-room .icon { width: 31px; height: 31px; }
+.group-header.hdr-room .room-icon { width: 26px; height: 26px; }
+.group-header.hdr-room .room-timer svg { width: 24px; height: 24px; }
+.group-header.hdr-room h2 { font-size: 1.25rem; }
+.group-header.hdr-room .group-count { font-size: 0.9rem; }
+
+/* ===================== Telefon: odczucie natywnej aplikacji (iPhone, tryb „Dodaj do ekranu początkowego”) ===================== */
+/* Bez podwójnego stuknięcia = zoom, bez szarego mignięcia przy dotyku, bez zaznaczania tekstu interfejsu i menu „Kopiuj”. */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior-y: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+
+@media (hover: none) and (pointer: coarse) {
+  /* iOS powiększa stronę po wejściu w pole z tekstem < 16 px — wszystkie pola mają 16 px. */
+  input:not([type=range]):not([type=checkbox]):not([type=color]), textarea, select { font-size: 16px !important; }
+
+  /* Cele dotyku ≥ 44 px: małe ikony dostają niewidoczne powiększenie pola trafienia, przyciski — realną wysokość. */
+  .group-header .icon, .cc-bri, .cc-color, .scene-chip, .sensor-pill, .mh-nav-btn, .ch-r-btn, .ch-row-btn, .ch-room-btn, .ch-drawer-close { position: relative; }
+  :is(.group-header .icon, .cc-bri, .cc-color, .scene-chip, .sensor-pill, .ch-r-btn, .ch-room-btn)::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+  }
+  .modal-btn { min-height: 48px; font-size: 1rem; }
+  .modal-input { min-height: 48px; }
+  .cc-seg button, .settings-tabs button { min-height: 42px; }
+  .mh-nav-btn { min-height: 44px; min-width: 46px; }
+  .scene-chip { min-height: 34px; padding-top: 6px; padding-bottom: 6px; }
+  .ch-chips button, .ch-panel-rooms button { min-height: 44px; }
+  .hdr-grab { height: 22px; }
+  /* dotyk nie ma „najechania” — kafelek nie zostaje rozjaśniony po stuknięciu */
+  .tile:hover { background: color-mix(in srgb, color-mix(in srgb, var(--accent) 9%, var(--card)) var(--tile-a, 100%), transparent); }
+  .tile.on:hover { background: color-mix(in srgb, var(--accent) var(--tile-a-on, 100%), transparent); }
+}
+
+@media (max-width: 780px) {
+  /* Okna jako arkusz wysuwany od dołu (jak w iOS): pełna szerokość, uchwyt, przyciski w zasięgu kciuka, zapas na pasek domowy. */
+  .popup-overlay:not(#settings) { align-items: flex-end; padding: 0; }
+  .popup-overlay:not(#settings) .popup-card {
+    position: relative; width: 100%; max-width: none !important; box-sizing: border-box; border-radius: 28px 28px 0 0 !important;
+    padding: 26px 20px calc(18px + env(safe-area-inset-bottom)); max-height: calc(100dvh - env(safe-area-inset-top) - 24px); overflow-y: auto; overscroll-behavior: contain;
+    transform: translateY(105%); transition: transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1); box-shadow: 0 -18px 60px rgba(0, 0, 0, 0.55);
+  }
+  .popup-overlay.show:not(#settings) .popup-card { transform: translateY(0); }
+  .popup-overlay:not(#settings) .popup-card::before {
+    content: ''; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: rgba(255, 255, 255, 0.22);
+  }
+  .ch-cam-pop .popup-card { padding-left: 10px; padding-right: 10px; }
+  #icon-picker .icon-picker-grid { max-height: 52dvh; }
+
+  /* Panele (☰ i edycja) prawie nieprzezroczyste — treść spod spodu nie miesza się z napisami, także gdy rozmycie tła nie zadziała. */
+  #settings .popup-card { width: 100vw; max-width: 100vw; border-radius: 0;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--drawer-tint, #3b3470) 42%, transparent), transparent 70%), color-mix(in srgb, var(--drawer-tint, #3b3470) 16%, rgba(14, 14, 18, 0.97)); }
+  .ch-panel { background: color-mix(in srgb, var(--card) 96%, transparent); }
+
+  /* Boki ekranu w poziomie (wycięcie) i pływający przycisk nad paskiem domowym. */
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
+/* Tryb zainstalowanej aplikacji: bez stopki „Wyloguj” na widoku (jest w menu), tło pod paskiem stanu ciągłe. */
+@media (display-mode: standalone) {
+  html { background: #0a0a0c; }
+  body { min-height: 100dvh; }
+}
+
+/* ===== Telefon: pasek pokoi na dole ekranu (jak pasek kart w iOS) ===== */
+body.ch-tabbar { --tab-h: 62px; }
+body.ch-tabbar #mh-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 8px; margin: 0; width: auto; max-width: none; box-sizing: border-box;
+  height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding: 0 max(10px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px, env(safe-area-inset-left));
+  background: color-mix(in srgb, #0c0c10 78%, transparent); backdrop-filter: blur(26px) saturate(170%); -webkit-backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+}
+body.ch-tabbar #mh-nav .mh-nav-scroll { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; overflow-x: auto; padding: 8px 4px; margin: 0; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+body.ch-tabbar #mh-nav .mh-nav-btn {
+  flex: 0 0 auto; height: 46px; min-width: 52px; padding: 0 14px; border-radius: 16px; gap: 8px; scroll-snap-align: center;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease, padding 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.ch-tabbar #mh-nav .mh-nav-btn svg { width: 24px; height: 24px; }
+/* wybrany pokój pokazuje nazwę obok ikony — wiadomo, gdzie jesteś, bez podpisów pod każdą ikoną */
+body.ch-tabbar #mh-nav .mh-nav-btn.active span { display: inline; font-size: 0.9rem; font-weight: 700; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+body.ch-tabbar #mh-nav .mh-nav-dash { position: relative; margin-right: 10px; }
+body.ch-tabbar #mh-nav .mh-nav-dash::after { content: ''; position: absolute; right: -9px; top: 9px; bottom: 9px; width: 1px; background: rgba(255, 255, 255, 0.14); }
+/* nagłówek bez zwijania (pokoje już w nim nie siedzą) */
+body.ch-tabbar #hdr-grab, body.ch-tabbar #hdr-mini { display: none; }
+body.ch-tabbar .hdr-clip { padding-bottom: 8px; }
+/* treść, stopka, pływający wyłącznik i dymek — nad paskiem */
+body.ch-tabbar .page-footer { padding-bottom: calc(var(--tab-h) + 22px + env(safe-area-inset-bottom)); }
+body.ch-tabbar .fab-off { bottom: calc(var(--tab-h) + 14px + env(safe-area-inset-bottom)); }
+body.ch-tabbar .toast { bottom: calc(var(--tab-h) + 18px + env(safe-area-inset-bottom)); }
+body.ch-tabbar.mh-editing .fab-off { display: none; }
+
+.login-diag { margin-top: 14px; font-size: 0.7rem; line-height: 1.5; color: var(--text-dim); opacity: 0.75; word-break: break-all; user-select: text; -webkit-user-select: text; }
+
+/* Szczegóły lampy na komputerze/laptopie: szerokie okno, sekcje w dwóch kolumnach jako karty — bez przewijania w dół. */
+@media (min-width: 781px) {
+  #light-details .popup-card { max-width: 940px; width: min(940px, calc(100vw - 80px)); padding: 30px 34px 28px; }
+  #light-details .cc-body { column-count: 2; column-gap: 18px; }
+  #light-details .cc-hero { column-span: all; margin-bottom: 18px; }
+  #light-details .cc-sec, #light-details .cc-sec + .cc-sec {
+    break-inside: avoid; margin: 0 0 18px; padding: 18px 20px; border-radius: 18px; background: rgba(255, 255, 255, 0.045);
+  }
+  #light-details .cc-sec + .cc-sec::before { display: none; }
+  #light-details .cc-sec:last-child { margin-bottom: 18px; }
+  #light-details .modal-actions { margin-top: 10px; justify-content: flex-end; }
+  #light-details .modal-actions > .modal-btn { flex: 0 0 auto; min-width: 180px; }
+  body.ch-ui-r #light-details .cc-sec { border-radius: calc(var(--ui-r) + 4px); }
+}
+
+/* Szczegóły lampy: pierwszy wiersz = stan lampy | timer „Wyłącz za”. Na telefonie jeden pod drugim. */
+.cc-top .cc-sec { margin-bottom: 18px; }
+.cc-chip[data-min] { min-width: 44px; text-align: center; box-sizing: border-box; }
+@media (min-width: 781px) {
+  #light-details .cc-top { column-span: all; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+  #light-details .cc-top .cc-hero { margin: 0; }
+  #light-details .cc-top .cc-sec { position: relative; margin: 0; padding: 11px 18px; display: flex; flex-direction: column; justify-content: center; }
+  #light-details .cc-top .cc-sec-t { margin-bottom: 7px; }
+  #light-details .cc-top .cc-chips { flex-wrap: nowrap; gap: 6px; }
+  #light-details .cc-top .cc-chip { padding-top: 6px; padding-bottom: 6px; white-space: nowrap; }
+  #light-details .cc-top .cc-tin { width: 56px; padding-top: 6px; padding-bottom: 6px; }
+  #light-details .cc-top .cc-timer-left { position: absolute; top: 10px; right: 18px; margin: 0; font-size: 12px; }
+  #light-details .cc-top .mh-hint { margin: 0; }
+}
+
+/* Standard fokusu dla WSZYSTKICH pól i przycisków: bez cienkiej ramki/obwódki — jaśniejsze wypełnienie z akcentem + miękka poświata. */
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):focus, textarea:focus, select:focus, .cc-tin:focus {
+  outline: none; border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.10));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+/* nawigacja klawiaturą (Tab): ta sama miękka poświata zamiast kreski 2 px */
+:is(button, [role=button], [role=switch], [tabindex], a, summary, .ch-room-icon, .ch-room-btn, .ch-r-btn, .rmx, .bg-preset, .mh-acc-head):focus-visible {
+  outline: none !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.mh-ent input:focus-visible + .mh-switch { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+/* Szczegóły lampy: drugi wiersz = Kolor | Efekt, ta sama wysokość; efekty w jednym rzędzie przewijanym w bok. */
+.cc-pair .cc-sec { margin-bottom: 18px; }
+@media (min-width: 781px) {
+  #light-details .cc-pair { column-span: all; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+  #light-details .cc-pair .cc-sec { margin: 0; min-width: 0; }
+  #light-details .cc-pair .cc-effects .cc-chips {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; align-items: center; min-height: 47px; gap: 8px; padding-right: 28px;
+    scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent);
+  }
+  #light-details .cc-pair .cc-effects .cc-chips::-webkit-scrollbar { display: none; }
+  #light-details .cc-pair .cc-effects .cc-chip { flex: 0 0 auto; white-space: nowrap; }
+}
+
+/* Szczegóły lampy: pozostałe bloki w siatce 2 kolumn — Ustawienia | Wygląd karty, pod nimi Informacje; równa wysokość w wierszu. */
+.cc-rest > .cc-sec { margin-bottom: 18px; }
+.cc-rest > .cc-sec:last-child { margin-bottom: 0; }
+@media (min-width: 781px) {
+  #light-details .cc-body { column-count: auto; }
+  #light-details .cc-rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  #light-details .cc-rest > .cc-sec { margin: 0; min-width: 0; }
+  #light-details .cc-rest > .cc-sec:only-child { grid-column: 1 / -1; }
+}
+
+/* Nagłówek okna z krzyżykiem: tytuł … nazwa pokoju | ✕ */
+.popup-header.cc-head-x { align-items: center; gap: 0; }
+.popup-header.cc-head-x h3 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.popup-header.cc-head-x .target { flex-shrink: 0; }
+.popup-header.cc-head-x .hdr-sep { align-self: center; height: 22px; min-height: 0; margin: 0 14px; }
+.cc-x {
+  flex-shrink: 0; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); color: var(--text-dim); transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+.cc-x svg { width: 20px; height: 20px; fill: currentColor; }
+.cc-x:hover { background: rgba(255, 255, 255, 0.16); color: var(--text); }
+.cc-x:active { transform: scale(0.92); }
+body.ch-ui-r .cc-x { border-radius: var(--ui-r); }
+@media (hover: none) and (pointer: coarse) { .cc-x { width: 44px; height: 44px; } }
+
+/* Nagłówek szczegółów lampy: pokój | nazwa światła … ✕ */
+.popup-header.cc-head-x .hdr-sep { margin: 0 14px; }
+.popup-header.cc-head-x .target:empty, .popup-header.cc-head-x .target:empty + .hdr-sep { display: none; }
+.popup-header.cc-head-x .cc-x { margin-left: 14px; }
+
+/* Szczegóły lampy na komputerze: JEDNA kolumna, węższe okno; bloki jako karty jeden pod drugim (kolejność jak w siatce). */
+@media (min-width: 781px) {
+  #light-details .popup-card { max-width: 560px; width: min(560px, calc(100vw - 80px)); padding: 26px 30px 26px; }
+  #light-details :is(.cc-top, .cc-pair, .cc-rest) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  #light-details :is(.cc-top, .cc-pair) { margin-bottom: 14px; }
+  #light-details .cc-rest > .cc-sec:only-child { grid-column: auto; }
+}
+
+/* Szczegóły lampy w wąskim oknie / na telefonie (arkusz od dołu): większy oddech od lewej i prawej krawędzi. */
+@media (max-width: 780px) {
+  .popup-overlay#light-details:not(#settings) .popup-card { padding-left: max(30px, env(safe-area-inset-left)); padding-right: max(30px, env(safe-area-inset-right)); }
+}
+
+/* Nagłówek: licznik włączonych („2 / 5”) tej samej wielkości co nazwa pomieszczenia. */
+.group-header.hdr-room .group-count { font-size: 1.25rem; line-height: 1.2; }
+
+/* Dock boczny (komputer): pływający pionowy pasek pokoi tuż przed kafelkami, z lewej strony treści.
+   Szyna (.ch-dock-rail) stoi w rzędzie z treścią, ale nie zabiera jej miejsca (ujemny margines) — kafelki zostają na środku.
+   Szyna ma wysokość okna i trzyma dock od góry / na środku / od dołu; rozmiar, odstęp, tło i przezroczystość z ustawień. */
+body.ch-sidedock { --dock-w: calc(var(--dock-btn, 48px) + 16px); --dock-gap: 18px; }
+.ch-dock-rail {
+  position: sticky; top: calc(var(--hdr-h, 57px) + 22px); align-self: flex-start; order: -1; z-index: 5;
+  flex: 0 0 var(--dock-w); width: var(--dock-w); height: calc(100dvh - var(--hdr-h, 57px) - 120px); box-sizing: border-box;
+  margin: 22px var(--dock-gap) 0 calc(-1 * (var(--dock-w) + var(--dock-gap)));
+  display: flex; flex-direction: column; justify-content: flex-start; pointer-events: none;
+}
+.ch-dock-rail.pos-mid { justify-content: center; }
+.ch-dock-rail.pos-bottom { justify-content: flex-end; }
+body.ch-sidedock .ch-dock-rail > #mh-nav {
+  pointer-events: auto; order: 0; flex: 0 1 auto; min-height: 0; width: 100%; max-width: none !important; box-sizing: border-box; margin: 0; padding: 8px 0; border: 0;
+  display: flex; flex-direction: column; align-items: center; gap: var(--dock-igap, 8px);
+  border-radius: 22px; background: color-mix(in srgb, var(--card) var(--dock-op, 70%), transparent);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+body.ch-ui-r.ch-sidedock .ch-dock-rail > #mh-nav { border-radius: calc(var(--ui-r) + 10px); }
+body.ch-sidedock .ch-dock-rail.bare > #mh-nav { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+body.ch-sidedock #mh-nav .mh-nav-scroll {
+  order: 1; flex: 0 1 auto; min-height: 0; width: 100%; margin: 0; padding: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: var(--dock-igap, 8px); overflow: hidden auto; scrollbar-width: none;
+}
+body.ch-sidedock #mh-nav .mh-nav-btn { width: var(--dock-btn, 48px); height: var(--dock-btn, 48px); min-width: 0; min-height: 0; padding: 0; flex: 0 0 auto; }
+body.ch-sidedock #mh-nav .mh-nav-btn svg { width: calc(var(--dock-btn, 48px) * 0.48); height: calc(var(--dock-btn, 48px) * 0.48); }
+body.ch-sidedock #mh-nav .mh-nav-dash { order: 2; margin: 9px 0 0; position: relative; }
+body.ch-sidedock #mh-nav .mh-nav-dash::before { content: ''; position: absolute; left: 8px; right: 8px; top: calc(-5px - var(--dock-igap, 8px) / 2); bottom: auto; width: auto; height: 1px; background: rgba(255, 255, 255, 0.14); }
+/* miejsce na dock z lewej, gdy okno jest ledwie szersze od treści */
+body.ch-sidedock .stage { padding-left: calc(var(--dock-w) + var(--dock-gap) + 16px); }
+body.ch-sidedock:not(.ch-panel-open) .stage { padding-right: calc(var(--dock-w) + var(--dock-gap) + 16px); }
+/* sterowanie pokojem w nagłówku zajmuje miejsce po pasku pokoi */
+body.ch-sidedock header.has-room .hdr-room { grid-column: 3 / 5; }
+
+/* Nagłówek: data tej samej wielkości co godzina (różni je tylko kolor i grubość). */
+body.rm-two #clock-date, body.rm-one #clock-date { font-size: 1.05rem; white-space: nowrap; }
+
+/* Pływający wyłącznik tylko na telefonie. Komputer: bez niego — cały dom gasi się w Dashboardzie (ikona zasilania w nagłówku), pokój w widoku pokoju. */
+body:not(.ch-tabbar) .fab-off { display: none; }
+
+/* Suwak przezroczystości docka: wyszarzony, gdy pasek pokoi stoi u góry (nie ma wtedy tła docka). */
+.ch-dock-tr { margin-top: 14px; }
+.ch-dock-tr.off { opacity: 0.4; pointer-events: none; }
+
+/* Zakładka „Dock” w ustawieniach: 5 zakładek, wybór położenia z miniaturą, opcje wyszarzone dla paska w nagłówku. */
+.ch-tabs5::before { width: calc((100% - 20px) / 5); }
+.ch-tabs5 button { font-size: 0.84rem; }
+.ch-dock-opts { display: contents; }
+.ch-dock-opts.off > .bg-sec { opacity: 0.4; pointer-events: none; }
+.ch-dock-tr.off { opacity: 0.4; pointer-events: none; }
+#settings .bg-sec .tts-volume-row + .tts-volume-row, #settings .bg-sec .cc-seg + .tts-volume-row { margin-top: 14px; }
+.ch-dock-where { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ch-dock-where button {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 4px 9px; border: 0; border-radius: 14px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); color: var(--text-dim); font: inherit; font-size: 0.78rem; font-weight: 600; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.ch-dock-where button:hover { background: rgba(255, 255, 255, 0.11); color: var(--text); }
+.ch-dock-where button.active { background: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.06)); color: var(--text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+body.ch-ui-r .ch-dock-where button { border-radius: var(--ui-r); }
+/* miniatura ekranu: belka nagłówka + zaznaczone miejsce paska pokoi */
+.ch-dock-pic { position: relative; width: 48px; height: 38px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.ch-dock-pic::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: rgba(255, 255, 255, 0.16); }
+.ch-dock-pic b { position: absolute; border-radius: 2px; background: var(--accent); }
+.ch-dock-pic.top b { left: 14px; right: 14px; top: 2px; height: 3px; }
+.ch-dock-pic.side b { left: 5px; top: 13px; bottom: 6px; width: 4px; }
+.ch-dock-pic.right b { right: 5px; top: 13px; bottom: 6px; width: 4px; }
+.ch-dock-pic.above b { left: 12px; right: 12px; top: 11px; height: 4px; }
+.ch-dock-pic.below b { left: 12px; right: 12px; bottom: 4px; height: 4px; }
+.ch-dock-where + .mh-hint { margin-top: 12px; }
+
+/* Dock — dodatki: podpisy pod ikonami, licznik włączonych, dock pionowy z prawej strony. */
+#mh-nav .mh-nav-btn .nav-n { display: none; }
+body.ch-dock-any #mh-nav .mh-nav-btn { position: relative; }
+body.ch-dock-any #mh-nav .mh-nav-btn .nav-n {
+  display: block; position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px;
+  background: var(--accent); color: #111; font-style: normal; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); pointer-events: none;
+}
+body.ch-dock-labels { --dock-lbl: 14px; }
+body.ch-dock-labels.ch-sidedock { --dock-w: calc(var(--dock-btn, 48px) + 30px); }
+body.ch-dock-labels #mh-nav .mh-nav-btn { flex-direction: column; gap: 3px; width: calc(var(--dock-btn, 48px) + 14px); height: calc(var(--dock-btn, 48px) + 12px); }
+body.ch-dock-labels #mh-nav .mh-nav-btn span { display: block; max-width: calc(100% - 6px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.64rem; font-weight: 600; line-height: 1.1; }
+body.ch-dock-labels.ch-sidedock #mh-nav .mh-nav-scroll { width: calc(var(--dock-btn, 48px) + 14px); }
+.ch-dock-rail.dock-right { order: 1; margin: 22px calc(-1 * (var(--dock-w) + var(--dock-gap))) 0 var(--dock-gap); }
+/* wiersz z przełącznikiem w ustawieniach */
+.ch-switch-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 2px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ch-switch-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ch-switch-row b { font-size: 0.92rem; font-weight: 600; }
+.ch-switch-row small { font-size: 0.76rem; color: var(--text-dim); line-height: 1.3; }
+.ch-switch-row .cc-tgl { flex-shrink: 0; }
+.ch-switch-row.off { opacity: 0.4; pointer-events: none; }
+.ch-switch-row .cc-tgl { display: block; }
+.ch-switch-row .cc-tgl .knob { display: block; }
+.ch-switch-row.on .cc-tgl { background: var(--accent); }
+.ch-switch-row.on .cc-tgl .knob { transform: translateX(22px); background: #fff; }
+
+/* Dock poziomy (komputer): pływający pasek pokoi nad kafelkami (pod nagłówkiem) albo na dole ekranu, na szerokość treści. */
+body.ch-dock-any header.has-room .hdr-room { grid-column: 3 / 5; }
+body.ch-hdock .ch-dock-rail {
+  position: fixed; left: calc(50% - min(410px, 50vw - 24px)); top: calc(var(--hdr-h, 57px) + 14px); bottom: auto; z-index: 30;
+  width: min(820px, calc(100vw - 48px)); height: auto;   /* left/width dokładnie ustawia skrypt (placeDock) wg położenia treści */ margin: 0; flex: none; order: 0;
+  flex-direction: row; justify-content: flex-start; align-items: center;
+}
+body.ch-hdock .ch-dock-rail.dock-below { top: auto; bottom: 18px; }
+body.ch-hdock .ch-dock-rail.pos-mid { justify-content: center; }
+body.ch-hdock .ch-dock-rail.pos-bottom { justify-content: flex-end; }
+body.ch-hdock .ch-dock-rail > #mh-nav {
+  pointer-events: auto; order: 0; flex: 0 1 auto; min-width: 0; width: auto; max-width: 100% !important; box-sizing: border-box; margin: 0; padding: 8px; border: 0;
+  display: flex; flex-direction: row; align-items: center; gap: var(--dock-igap, 8px); grid-column: auto;
+  border-radius: 22px; background: color-mix(in srgb, var(--card) var(--dock-op, 70%), transparent);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+body.ch-ui-r.ch-hdock .ch-dock-rail > #mh-nav { border-radius: calc(var(--ui-r) + 10px); }
+body.ch-hdock .ch-dock-rail.bare > #mh-nav { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding-left: 0; padding-right: 0; }
+body.ch-hdock #mh-nav .mh-nav-scroll {
+  order: 1; flex: 0 1 auto; min-width: 0; display: flex; flex-direction: row; align-items: center; gap: var(--dock-igap, 8px); overflow: auto hidden; scrollbar-width: none;
+}
+body.ch-hdock #mh-nav .mh-nav-btn { width: var(--dock-btn, 48px); height: var(--dock-btn, 48px); min-width: 0; min-height: 0; padding: 0; flex: 0 0 auto; }
+body.ch-hdock #mh-nav .mh-nav-btn svg { width: calc(var(--dock-btn, 48px) * 0.48); height: calc(var(--dock-btn, 48px) * 0.48); }
+body.ch-hdock #mh-nav .mh-nav-dash { order: 2; margin: 0 0 0 9px; position: relative; }
+body.ch-hdock #mh-nav .mh-nav-dash::before { content: ''; position: absolute; top: 8px; bottom: 8px; left: calc(-5px - var(--dock-igap, 8px) / 2); right: auto; width: 1px; height: auto; background: rgba(255, 255, 255, 0.14); }
+body.ch-hdock.ch-dock-above .stage { padding-top: calc(var(--dock-btn, 48px) + 34px + var(--dock-lbl, 0px)); }
+body.ch-hdock.ch-dock-below .stage { padding-bottom: calc(var(--dock-btn, 48px) + 40px + var(--dock-lbl, 0px)); }
+body.ch-hdock.ch-dock-below .page-footer { padding-bottom: calc(var(--dock-btn, 48px) + 44px + var(--dock-lbl, 0px)); }
+/* Dock: poświata aktywnego pokoju i licznik nie mogą być przycięte przez przewijaną listę — zapas wokół, zniesiony ujemnym marginesem; bez maski zanikania z nagłówka. */
+body.ch-dock-any #mh-nav .mh-nav-scroll { padding: 16px; margin: -16px; box-sizing: content-box; -webkit-mask-image: none; mask-image: none; }
+body.ch-sidedock #mh-nav .mh-nav-scroll { width: var(--dock-btn, 48px); }
+body.ch-dock-labels.ch-sidedock #mh-nav .mh-nav-scroll { width: calc(var(--dock-btn, 48px) + 14px); }
+/* podpisy także w docku poziomym */
+body.ch-dock-labels.ch-hdock #mh-nav .mh-nav-btn { width: calc(var(--dock-btn, 48px) + 14px); height: calc(var(--dock-btn, 48px) + 12px); }
+
+/* Dock: spokojniejsza, płynna animacja ikon — wolniejsze przejścia tła/poświaty, łagodne wciśnięcie, miękki „podskok” wybranego pokoju. */
+body.ch-dock-any #mh-nav .mh-nav-btn {
+  transition: background 0.45s ease, color 0.45s ease, box-shadow 0.55s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.ch-dock-any #mh-nav .mh-nav-btn svg { transition: color 0.45s ease, filter 0.45s ease; }
+body.ch-dock-any #mh-nav .mh-nav-btn:active { transform: scale(0.93); }
+body.ch-dock-any #mh-nav .mh-nav-btn.active { animation: ch-dock-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes ch-dock-pop {
+  0%   { scale: 0.94; }
+  45%  { scale: 1.08; }
+  100% { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) { body.ch-dock-any #mh-nav .mh-nav-btn.active { animation: none; } }
+
+/* Przełączanie pokoi: kafelki wchodzą spokojniej — długie, miękkie uniesienie z lekkim powiększeniem.
+   Zanikanie jest bardzo krótkie (0,16 s): przy długim kafelki przez chwilę wyglądały na przezroczyste, a dopiero potem
+   nabierały krycia z ustawień. Ruch trwa dalej, ale kafelek od razu ma docelowy wygląd. */
+#rooms.view-anim { animation: ch-view-move 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes ch-view-move { from { transform: translateY(16px) scale(0.985); } to { transform: none; } }
+@keyframes ch-view-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #rooms.view-anim { animation: none; } }
+
+/* Telefon — dolny pasek pokoi: ta sama spokojna animacja ikon co w docku; nazwa wybranego pokoju rozsuwa się płynnie zamiast wskakiwać. */
+body.ch-tabbar #mh-nav .mh-nav-btn {
+  gap: 0;
+  transition: background 0.45s ease, color 0.45s ease, box-shadow 0.55s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.ch-tabbar #mh-nav .mh-nav-btn svg { transition: color 0.45s ease, filter 0.45s ease; }
+body.ch-tabbar #mh-nav .mh-nav-btn:active { transform: scale(0.93); }
+body.ch-tabbar #mh-nav .mh-nav-btn.active { animation: ch-dock-pop 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+body.ch-tabbar #mh-nav .mh-nav-btn span, body.ch-tabbar #mh-nav .mh-nav-btn.active span {
+  display: inline-block; font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 0; margin-left: 0; opacity: 0;
+  transition: max-width 0.5s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+body.ch-tabbar #mh-nav .mh-nav-btn.active span { max-width: 130px; margin-left: 8px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  body.ch-tabbar #mh-nav .mh-nav-btn.active { animation: none; }
+  body.ch-tabbar #mh-nav .mh-nav-btn span { transition: none; }
+}
+
+/* Telefon — dolny pasek: bez maski zanikania z prawej (przygaszała ostatnią ikonę pokoju). */
+body.ch-tabbar #mh-nav .mh-nav-scroll { -webkit-mask-image: none; mask-image: none; }
+
+/* Dock: własne zaokrąglenie (suwak w zakładce Dock) — tło docka i ikony, niezależnie od zaokrągleń interfejsu.
+   Ikona dostaje promień pomniejszony o odstęp od krawędzi docka, żeby łuki były współśrodkowe. */
+body.ch-dock-any .ch-dock-rail > #mh-nav { border-radius: var(--dock-r, 22px) !important; }
+body.ch-dock-any #mh-nav .mh-nav-btn { border-radius: max(0px, calc(var(--dock-r, 22px) - 8px)) !important; }
+body.ch-dock-any .ch-dock-rail.bare #mh-nav .mh-nav-btn { border-radius: var(--dock-r, 22px) !important; }
+
+/* Osobne zaokrąglenie przycisków w nagłówku (Motyw → Kształt): menu, edycja, pogoda, ikony pokoi w nagłówku, ikony sterowania pokojem. */
+body.ch-hdr-r header :is(.theme-toggle, .mh-nav-btn, .hdr-room .icon) { border-radius: var(--hdr-r) !important; }
+
+/* Nagłówek ma własny suwak: ogólny („Zaokrąglenia w sidebar”) już go nie zmienia. */
+body.ch-ui-r:not(.ch-hdr-r) header :is(.theme-toggle, .mh-nav-btn) { border-radius: 10px !important; }
+
+/* Dock poziomy „Na szerokość”: tło na całą szerokość treści, ikony pokoi rozłożone równo. */
+body.ch-hdock .ch-dock-rail.pos-fill > #mh-nav { flex: 1 1 auto; width: 100%; }
+body.ch-hdock .ch-dock-rail.pos-fill #mh-nav .mh-nav-scroll { flex: 1 1 auto; }
+body.ch-hdock .ch-dock-rail.pos-fill #mh-nav .mh-nav-scroll .mh-nav-btn { flex: 1 1 0; width: auto; min-width: var(--dock-btn, 48px); }
+.cc-seg button[hidden] { display: none; }
+
+/* „Wyloguj” w nagłówku obok nazwy aplikacji (stopka strony usunięta). Dyskretna ikona — to rzadka akcja. */
+.ch-logout {
+  flex-shrink: 0; width: 30px; height: 30px; margin-left: 6px; padding: 0; border: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: transparent; color: var(--text-dim); opacity: 0.7; transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
+}
+.ch-logout svg { width: 17px; height: 17px; fill: currentColor; }
+.ch-logout:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); opacity: 1; }
+.ch-logout:active { transform: scale(0.92); }
+body.ch-hdr-r header .ch-logout { border-radius: var(--hdr-r); }
+@media (hover: none) and (pointer: coarse) { .ch-logout { width: 40px; height: 40px; } }
+
+/* Po usunięciu stopki: zapas pod treścią, żeby ostatni rząd kafelków nie chował się pod dolnym paskiem / dockiem. */
+.stage { padding-bottom: 28px; }
+body.ch-tabbar:not(.ch-panel-open) .stage { padding-bottom: calc(var(--tab-h) + 26px + env(safe-area-inset-bottom)); }
+
+/* Dock — nazwa pokoju OBOK ikony: przyciski poziome; zawartość wyrównana do lewej / środka / prawej. */
+body.ch-dock-lside { --dock-lw: 104px; }
+body.ch-dock-lside.ch-sidedock { --dock-w: calc(var(--dock-btn, 48px) + var(--dock-lw) + 16px); }
+body.ch-dock-lside #mh-nav .mh-nav-btn {
+  flex-direction: row; gap: 10px; justify-content: flex-start; box-sizing: border-box;
+  height: var(--dock-btn, 48px); padding: 0 calc(var(--dock-btn, 48px) * 0.27);
+}
+body.ch-dock-lside.ch-sidedock #mh-nav .mh-nav-btn { width: calc(var(--dock-btn, 48px) + var(--dock-lw)); }
+body.ch-dock-lside.ch-sidedock #mh-nav .mh-nav-scroll { width: calc(var(--dock-btn, 48px) + var(--dock-lw)); }
+body.ch-dock-lside.ch-hdock #mh-nav .mh-nav-btn { width: auto; }
+body.ch-dock-lside #mh-nav .mh-nav-btn span { display: block; min-width: 0; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.86rem; font-weight: 600; }
+body.ch-dock-lside .ch-dock-rail.al-mid #mh-nav .mh-nav-btn { justify-content: center; }
+body.ch-dock-lside .ch-dock-rail.al-right #mh-nav .mh-nav-btn { justify-content: flex-end; }
+.ch-dock-align { display: flex; flex-direction: column; gap: 10px; }
+.ch-dock-align.off { opacity: 0.4; pointer-events: none; }
+#settings .bg-sec .ch-opt-label { margin: 10px 0 8px; font-size: 0.82rem; font-weight: 600; color: var(--text-dim); }
+#settings .bg-sec .ch-opt-label:first-of-type { margin-top: 0; }
+
+/* Tryb docka (pokoje poza nagłówkiem): pogoda, data i godzina stoją przy prawej krawędzi treści — nagłówek zamyka się w szerokości kafelków. */
+body.ch-dock-any.rm-one #clock, body.ch-dock-any.rm-two #clock { grid-column: 3 / 5; justify-self: end; z-index: 1; }
+body.ch-dock-any header.has-room .hdr-room { justify-self: start; max-width: 62%; }
+
+/* „Wyloguj”: większa ikona; po najechaniu świeci sama ikona (bez kwadratowego pola). */
+.ch-logout { width: 34px; height: 34px; opacity: 0.8; background: transparent !important; }
+.ch-logout svg { width: 22px; height: 22px; transition: filter 0.3s ease, color 0.3s ease; }
+.ch-logout:hover { background: transparent !important; color: var(--text); opacity: 1; }
+.ch-logout:hover svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 85%, transparent)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55)); color: #fff; }
+.ch-logout:focus-visible { box-shadow: none !important; }
+.ch-logout:focus-visible svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 85%, transparent)); color: #fff; }
+
+/* Nagłówek — menu (☰), pogoda i ołówek edycji jak „Wyloguj”: sama ikona, większa; po najechaniu świeci ikona zamiast kwadratowego pola.
+   Stan aktywny (tryb edycji, widok pogody): ikona w kolorze akcentu ze stałą poświatą. */
+header .theme-toggle, header .theme-toggle:hover, header .theme-toggle.active {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none;
+}
+header .theme-toggle { color: var(--text-dim); opacity: 0.85; transition: color 0.3s ease, opacity 0.3s ease, transform 0.12s ease; }
+header .theme-toggle svg, body.rm-one header .theme-toggle svg, body.rm-two header .theme-toggle svg, body.rm-one #clock .theme-toggle svg {
+  width: 23px; height: 23px; transition: filter 0.3s ease, color 0.3s ease;
+}
+header .theme-toggle:hover { color: #fff; opacity: 1; }
+header .theme-toggle:hover svg, header .theme-toggle:focus-visible svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 85%, transparent)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
+}
+header .theme-toggle:focus-visible { box-shadow: none !important; color: #fff; }
+header .theme-toggle.active { color: var(--accent); opacity: 1; }
+header .theme-toggle.active svg { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 90%, transparent)); }
+header #edit-btn svg, header #settings-btn svg, header #view-toggle svg { width: 23px !important; height: 23px !important; }
+header #edit-btn.active, header #view-toggle.active { color: var(--accent) !important; opacity: 1; }
+/* szybsza reakcja na najechanie: menu, pogoda, ołówek, wyloguj */
+header .theme-toggle { transition: color 0.12s ease, opacity 0.12s ease, transform 0.12s ease; }
+header .theme-toggle svg, body.rm-one header .theme-toggle svg, body.rm-two header .theme-toggle svg, body.rm-one #clock .theme-toggle svg, .ch-logout svg { transition: filter 0.12s ease, color 0.12s ease; }
+.ch-logout { transition: color 0.12s ease, opacity 0.12s ease, transform 0.12s ease; }
+/* pionowa kreska przed „Wyloguj” (po nazwie aplikacji i kropce połączenia) */
+.ch-logout { position: relative; margin-left: 26px; }
+.ch-logout::before { content: ''; position: absolute; left: -14px; top: 6px; bottom: 6px; width: 1px; background: rgba(255, 255, 255, 0.14); pointer-events: none; }
+
+/* Nagłówek — wyłącznik i timer (oraz głośnik) jak pozostałe ikony: bez pola, po najechaniu świeci sama ikona; szybka reakcja. */
+header .hdr-room :is(.room-power, .room-timer, .tts-btn), header .hdr-room :is(.room-power, .room-timer, .tts-btn):hover {
+  background: transparent !important; box-shadow: none !important; border-color: transparent !important;
+}
+header .hdr-room :is(.room-power, .room-timer, .tts-btn) { transition: color 0.12s ease, transform 0.12s ease; cursor: pointer; }
+header .hdr-room :is(.room-power, .room-timer, .tts-btn) svg { transition: filter 0.12s ease, color 0.12s ease; }
+header .hdr-room :is(.room-power, .room-timer, .tts-btn):hover { color: #fff; }
+header .hdr-room :is(.room-power, .room-timer, .tts-btn):hover svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 85%, transparent)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
+}
+/* stan „coś świeci” / „timer odlicza”: kolor akcentu zostaje także po najechaniu, dochodzi tylko poświata */
+header .hdr-room .room-power.has-on:hover, header .hdr-room .room-timer.active:hover { color: var(--accent); }
+header .hdr-room :is(.room-power, .room-timer, .tts-btn):active { transform: scale(0.92); }
+/* to samo dla ikony pokoju w nagłówku */
+header .hdr-room .room-icon, header .hdr-room .room-icon:hover { background: transparent !important; box-shadow: none !important; }
+header .hdr-room .room-icon svg { transition: filter 0.12s ease, color 0.12s ease; }
+header .hdr-room .room-icon:hover svg {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 85%, transparent)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55));
+}
+
+/* Nagłówek: wszystkie ikony tej samej wielkości (24 px) — menu, wyloguj, wyłącznik, timer, pokój, głośnik, pogoda, ołówek. */
+header #edit-btn svg, header #settings-btn svg, header #view-toggle svg, header .theme-toggle svg, header .ch-logout svg,
+header .hdr-room .icon svg, header .hdr-room .room-timer svg { width: 24px !important; height: 24px !important; }
+header .hdr-room .room-icon { width: 24px !important; height: 24px !important; }
+header .hdr-room .icon:not(.room-timer) { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; }
+header .hdr-room .room-icon { padding: 0 !important; box-sizing: content-box; }
+header .hdr-room .room-icon svg { width: 24px !important; height: 24px !important; }
+
+/* Pogoda z podpisem — tylko gdy w nagłówku jest na to miejsce: szeroki ekran, a w trybie docka już od średniego. */
+#view-toggle .vt-label { display: none; }
+@media (min-width: 1700px) { body.rm-one #clock #view-toggle .vt-label { display: inline; } }
+@media (min-width: 1421px) { body.rm-one.ch-dock-any #clock #view-toggle .vt-label { display: inline; } }
+#clock #view-toggle:has(.vt-label) { width: auto; gap: 8px; }
+#clock #view-toggle .vt-label { font-size: 1.05rem; font-weight: 500; line-height: 1; white-space: nowrap; color: inherit; }
+@media (min-width: 1700px) { body.rm-one #clock #view-toggle:has(.vt-label) { padding: 0 4px; } }
+/* Ikona pokoju w nagłówku nic nie robi po kliknięciu — bez reakcji na najechanie i bez „rączki”. */
+header .hdr-room .room-icon { cursor: default; }
+header .hdr-room .room-icon:hover svg { filter: none; }
+header .hdr-room .room-icon:active { transform: none; }
+
+/* Lista pokoi: przełącznik komunikatów głosowych — włączony świeci akcentem. */
+.ch-room-btn[data-act="tts"].on { color: var(--accent); }
+.ch-room-btn[data-act="tts"]:not(.on) { opacity: 0.55; }
+
+.ch-room-spk { white-space: normal; overflow-wrap: anywhere; opacity: 0.85; }
+.ch-room-spk code { font: 0.72rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); }

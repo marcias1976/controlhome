@@ -1,0 +1,27 @@
+off_timer:
+  fields:
+    key:
+      required: true
+      example: light.salon
+      selector:
+        text:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+    minutes:
+      required: true
+      example: 15
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+cancel_off_timer:
+  fields:
+    key:
+      required: true
+      example: light.salon
+      selector:
+        text:

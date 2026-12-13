@@ -1,0 +1,12 @@
+# Controlhome — nginx podaje lokalnie zbudowaną aplikację (npm run build → dist/).
+# Statyczne pliki z `npm run build` — z Home Assistant łączy się przeglądarka (WebSocket).
+services:
+  controlhome:
+    image: nginx:alpine
+    container_name: controlhome
+    restart: unless-stopped
+    ports:
+      - "8092:80"
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+      - ./nginx:/etc/nginx/conf.d:ro

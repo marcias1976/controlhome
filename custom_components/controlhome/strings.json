@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Controlhome",
+        "description": "Adds a Controlhome entry to the sidebar. Rooms, lights and sensors are taken from your Home Assistant areas; nothing in Home Assistant is changed."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Controlhome is already set up."
+    }
+  },
+  "services": {
+    "off_timer": {
+      "name": "Turn off after a delay",
+      "description": "Turns the given entities off when the time is up. Used by the Controlhome app; starting a timer with the same key replaces the previous one.",
+      "fields": {
+        "key": {
+          "name": "Key",
+          "description": "Timer name (an entity ID or room:<id>). One timer per key."
+        },
+        "entity_id": {
+          "name": "Entities",
+          "description": "Entities to turn off."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Delay in minutes."
+        }
+      }
+    },
+    "cancel_off_timer": {
+      "name": "Cancel a turn-off timer",
+      "description": "Stops the countdown started with the same key.",
+      "fields": {
+        "key": {
+          "name": "Key",
+          "description": "Timer name used when it was started."
+        }
+      }
+    }
+  }
+}

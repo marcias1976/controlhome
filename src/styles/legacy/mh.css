@@ -1,0 +1,1339 @@
+/* ControlHome — dodatki do app.css. */
+
+/* ===== Ekran logowania ===== */
+#login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+#login[hidden] { display: none; }
+.login-card {
+  width: min(420px, 100%);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border-radius: 24px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+.login-card h2 { margin: 14px 0 6px; font-size: 1.3rem; }
+.login-sub { color: var(--text-dim); font-size: 0.88rem; margin: 0 0 22px; line-height: 1.45; }
+.login-label { display: block; text-align: left; font-size: 0.8rem; color: var(--text-dim); margin: 0 2px 6px; }
+.login-card .modal-input { text-align: left; }
+.login-card textarea.modal-input { resize: vertical; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 0.78rem; }
+.login-main { width: 100%; margin-top: 14px; padding: 12px 20px; }
+.login-warn { color: #f5b041; font-size: 0.8rem; text-align: left; margin-top: 8px; min-height: 0; }
+.login-warn:empty { display: none; }
+.login-error { color: #ff6b6b; font-size: 0.84rem; margin-top: 14px; min-height: 1.2em; }
+.login-token {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+}
+.login-token summary { cursor: pointer; color: var(--text-dim); font-size: 0.85rem; }
+.login-token summary:hover { color: var(--text); }
+.login-hint { color: var(--text-dim); font-size: 0.78rem; margin: 10px 0; line-height: 1.4; }
+.login-token .modal-btn { background: rgba(255, 255, 255, 0.1); }
+
+.mh-loading {
+  max-width: 520px;
+  margin: 60px auto;
+  text-align: center;
+  color: var(--text-dim);
+  line-height: 1.5;
+  padding: 0 16px;
+}
+.mh-hint { color: var(--text-dim); font-size: 0.8rem; line-height: 1.45; margin: 0 2px 14px; }
+
+/* Ikona obszaru z HA — w MVP bez wybieraka (ikonę zmienia się w HA) */
+.group-header .room-icon.mh-static { cursor: default; }
+.group-header .room-icon.mh-static:hover { background: none; }
+.group-header .room-icon.mh-static:active { transform: none; }
+
+/* ===== Panel ☰ — 3 zakładki ===== */
+.mh-tabs3::before { width: calc((100% - 16px) / 3); }
+/* Animacje z app.css celują w dzieci .drawer-body; tu jest jeden pojemnik .mh-pane,
+   więc animujemy jego zawartość. */
+#settings .drawer-body > * { animation: none !important; }
+@keyframes mh-in-left  { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes mh-in-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes mh-in-from-left { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+#settings.opening .mh-pane > * { animation: mh-in-left 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.mh-pane.from-right > * { animation: mh-in-right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.mh-pane.from-left > * { animation: mh-in-from-left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#settings.opening .mh-pane > :nth-child(1), .mh-pane[class*="from-"] > :nth-child(1) { animation-delay: 0.06s; }
+#settings.opening .mh-pane > :nth-child(2), .mh-pane[class*="from-"] > :nth-child(2) { animation-delay: 0.1s; }
+#settings.opening .mh-pane > :nth-child(3), .mh-pane[class*="from-"] > :nth-child(3) { animation-delay: 0.14s; }
+#settings.opening .mh-pane > :nth-child(4), .mh-pane[class*="from-"] > :nth-child(4) { animation-delay: 0.18s; }
+#settings.opening .mh-pane > :nth-child(n+5), .mh-pane[class*="from-"] > :nth-child(n+5) { animation-delay: 0.22s; }
+@media (prefers-reduced-motion: reduce) {
+  #settings.opening .mh-pane > *, .mh-pane[class*="from-"] > * { animation: none; }
+}
+
+/* ===== Zakładka Encje ===== */
+.mh-area + .mh-area {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mh-ent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease;
+}
+.mh-ent:hover { background: rgba(255, 255, 255, 0.06); }
+.mh-ent input { position: absolute; opacity: 0; pointer-events: none; }
+/* przełącznik — tor 34×20 (zaokrąglenie ~30%: kropka to wyjątek) */
+.mh-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease;
+}
+.mh-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  background: #fff;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mh-ent input:checked + .mh-switch { background: var(--accent); }
+.mh-ent input:checked + .mh-switch::after { transform: translateX(14px); background: rgba(0, 0, 0, 0.8); }
+.mh-ent input:focus-visible + .mh-switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mh-ent-name { flex: 1; min-width: 0; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-ent-kind { font-size: 0.72rem; color: var(--text-dim); flex-shrink: 0; }
+#mh-logout { width: 100%; }
+
+@media (max-width: 780px) {
+  .mh-ent { padding: 12px 4px; }
+}
+
+/* Szkło panelu mocniej kryjące niż w app.css — przy braku tapety przez panel
+   prześwitywał nagłówek strony (napis za zakładkami). */
+#settings .popup-card {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--drawer-tint, #3b3470) 38%, transparent), transparent 70%),
+    color-mix(in srgb, var(--drawer-tint, #3b3470) 14%, rgba(12, 12, 16, 0.84));
+}
+@media (max-width: 780px) {
+  /* „Wszystkie” mieści się w całości */
+  #settings .tts-volume-row label { flex: 0 0 40%; }
+}
+
+/* ===== Dodawanie encji (+) ===== */
+.mh-add {
+  margin-left: 8px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font: 600 1.05rem/1 inherit;
+  cursor: pointer;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+}
+.mh-add:hover { background: var(--accent); color: rgba(0, 0, 0, 0.85); }
+.mh-ent-del {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+.mh-ent-del:hover { background: #d63838; color: #fff; }
+#ent-picker .popup-card { max-width: 480px; display: flex; flex-direction: column; max-height: calc(100dvh - 32px); }
+.mh-pick-info { font-size: 0.76rem; color: var(--text-dim); margin: 8px 2px; }
+.mh-pick-list { flex: 1; min-height: 120px; max-height: 52vh; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 14px; }
+.mh-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mh-pick + .mh-pick { border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.mh-pick:hover { background: rgba(255, 255, 255, 0.07); }
+.mh-pick.added { cursor: default; opacity: 0.55; }
+.mh-pick-main { flex: 1; min-width: 0; }
+.mh-pick-name { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-pick-id { font-size: 0.7rem; color: var(--text-dim); font-family: 'JetBrains Mono', Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-pick-state { font-size: 0.74rem; color: var(--text-dim); flex-shrink: 0; max-width: 35%; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Sceny z HA — delikatnie wyróżnione (kropka) */
+.scene-chip.mh-ha-scene::before { content: '● '; font-size: 0.6em; vertical-align: middle; opacity: 0.55; }
+.scene-row[hidden] { display: none; }
+
+/* ===== Szerszy panel na tablecie i desktopie ===== */
+@media (min-width: 781px) {
+  #settings .popup-card { width: min(460px, calc(100vw - 96px)); }
+}
+@media (min-width: 1560px) {
+  #settings .popup-card { width: 500px; }
+}
+
+/* ===== Nawigacja pokoi w nagłówku: [Dashboard] | pokoje… [+] ===== */
+.mh-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px 12px;
+}
+.mh-nav[hidden] { display: none; }
+.mh-nav-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.mh-nav-scroll::-webkit-scrollbar { display: none; }
+.mh-nav-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 11px;          /* ~30% wysokości */
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-dim);
+  font: 600 0.84rem/1 inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+.mh-nav-btn svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+.mh-nav-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.mh-nav-btn:active { transform: scale(0.95); }
+.mh-nav-btn.active { background: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--text); }
+.mh-nav-btn.active svg { color: var(--accent); }
+.mh-nav-btn.saving { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* pasek pokoi: same ikony na każdym urządzeniu (nazwa w podpowiedzi / aria-label) */
+.mh-nav-btn span { display: none; }
+.mh-nav-btn { height: 38px; min-width: 42px; padding: 0 11px; justify-content: center; }
+.mh-nav-btn svg { width: 20px; height: 20px; }
+.mh-nav-dash { --accent: #F2C94C; }
+.mh-nav-add { padding: 0 11px; background: transparent; outline: 1px dashed rgba(255, 255, 255, 0.22); outline-offset: -1px; }
+.mh-nav-add svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 780px) {
+  .mh-nav { padding: 0 16px 10px; gap: 8px; }
+}
+
+/* ===== Widok jednego pokoju ===== */
+#rooms .group[hidden] { display: none; }
+/* Ta sama szerokość co kolumna Dashboardu (820 px) — siatka 8 kolumn ma wtedy identyczne komórki,
+   więc kafelki wyglądają tak samo w obu widokach, a układ z edycji przenosi się 1:1. */
+#rooms.single {
+  column-count: 1 !important;
+  max-width: 820px !important;
+  background: none !important;       /* bez pionowych separatorów kolumn */
+  margin-left: auto;
+  margin-right: auto;
+}
+#rooms.single .group { border-bottom: none; }
+
+/* Pusty pokój (własny) */
+.mh-empty {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  padding: 18px 12px 26px;
+}
+.mh-empty p { margin: 0 0 14px; }
+
+/* ===== SIATKA POKOJU — 8 kolumn (4 na telefonie), wiersze stałej wysokości =====
+   Rozmiar kafelka ustawia JS (grid-column/grid-row: span w/h). dense = bez dziur. */
+#rooms .grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: 32px;          /* połówka wiersza: kafelek = 2 połówki + odstęp = 76 px */
+  gap: 12px;
+}
+#rooms .tile { min-height: 0; height: 100%; position: relative; }
+.mh-grid-wrap { position: relative; }
+@media (max-width: 780px) {
+  #rooms .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 28px; gap: 10px; }
+}
+
+/* Treść dopasowana do rozmiaru */
+.tile.sz-narrow .tile-actions { display: none; }               /* za wąsko na paletę/noc/dzień */
+.tile.sz-1 { justify-content: center; padding: 8px; }
+.tile.sz-1 .text, .tile.sz-1 .tile-actions { display: none; }   /* 1×1: sam przycisk */
+.tile.sz-tall { flex-direction: column; align-items: stretch; justify-content: space-between; }
+/* wysoki kafelek: ikona + nazwa u góry (w rzędzie), przyciski na dole */
+.tile.sz-tall .tile-info { flex: 0 0 auto; }
+.tile.sz-tall .tile-actions { justify-content: flex-start; gap: 8px; min-width: 0; }
+/* wysoki kafelek: przyciski zawsze w jednym rzędzie — dzielą szerokość po równo, max pełny rozmiar */
+.tile.sz-tall .tile-actions > .icon-wrap,
+.tile.sz-tall .tile-actions > .action-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 48px;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+.tile.sz-tall.sz-1 { justify-content: center; }
+
+/* ===== TRYB EDYCJI (body.mh-editing) ===== */
+#edit-btn .ico-done { display: none; }
+#edit-btn.active .ico-edit { display: none; }
+#edit-btn.active .ico-done { display: block; }
+#edit-btn.active { background: var(--accent); color: rgba(0, 0, 0, 0.85); }
+.mh-edit-hint { display: none; font-size: 0.78rem; color: var(--text-dim); white-space: nowrap; }
+/* Podpowiedź w nagłówku wyłączona — przy kolumnie 820 px ściskała zegar; instrukcję pokazuje dymek
+   przy wejściu w edycję, a stan sygnalizuje żółte ✓. */
+
+.mh-edit-only { display: none; }
+body.mh-editing .mh-edit-only { display: inline-flex; }
+.mh-room-add {
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text);
+  font: 600 0.8rem/1 inherit;
+  cursor: pointer;
+}
+.mh-room-add:hover { background: var(--accent); color: rgba(0, 0, 0, 0.85); }
+
+/* Komórki siatki pod kafelkami — ta sama siatka co .grid */
+.mh-cells {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: 32px;
+  gap: 12px;
+  pointer-events: none;
+}
+.mh-cells i {
+  border-radius: 9px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+  animation: mh-cell-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes mh-cell-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@media (max-width: 780px) {
+  .mh-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 28px; gap: 10px; }
+}
+/* w edycji siatka ma jeden zapasowy wiersz na rozciąganie */
+body.mh-editing #rooms .grid { padding-bottom: 88px; }
+@media (max-width: 780px) { body.mh-editing #rooms .grid { padding-bottom: 78px; } }
+
+/* Warstwa edycji na kafelku — zasłania przyciski kafelka (brak przełączania w edycji) */
+.mh-edit { display: none; }
+body.mh-editing .mh-edit {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -1px;
+  background: color-mix(in srgb, #000 18%, transparent);
+}
+body.mh-editing #rooms .tile { animation: mh-wiggle 0.5s ease-in-out; }
+@keyframes mh-wiggle { 0%, 100% { transform: none; } 30% { transform: scale(0.97); } 60% { transform: scale(1.01); } }
+.mh-x, .mh-drag, .mh-resize {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+.mh-x {
+  top: 6px;
+  left: 6px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mh-x:hover { background: #d63838; }
+.mh-drag {
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 12px;
+  background: var(--hover-dark);
+  color: var(--text);
+  font-size: 18px;
+  cursor: grab;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.mh-drag:active { cursor: grabbing; }
+.mh-resize {
+  right: 4px;
+  bottom: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  cursor: nwse-resize;
+}
+/* ◢ — dwie ukośne kreski w kolorze akcentu */
+.mh-resize::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-right: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  border-bottom-right-radius: 4px;
+}
+.mh-resize:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.mh-size {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 2px 6px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.tile.resizing .mh-size, .mh-edit:hover .mh-size { opacity: 1; }
+.tile.resizing { z-index: 5; box-shadow: 0 0 0 2px var(--accent), 0 14px 40px rgba(0, 0, 0, 0.5); }
+/* mały kafelek 1×1 — mniejsze uchwyty */
+.tile.sz-1 .mh-drag { width: 30px; height: 30px; margin: -15px 0 0 -15px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-cells i, body.mh-editing #rooms .tile { animation: none; }
+}
+
+
+/* ===== Jedna kolumna pokoi na każdym ekranie =====
+   app.css układa pokoje w 2/3/4 kolumny od 1560 px — przy wielu kafelkach
+   na 1080p/4K było to nieczytelne. Tutaj: zawsze jedna, wyśrodkowana kolumna 820 px,
+   nagłówek tej samej szerokości. */
+#rooms, #rooms.single {
+  column-count: 1 !important;
+  max-width: 820px !important;
+  margin-left: auto;
+  margin-right: auto;
+  background: none !important;       /* bez pionowych separatorów kolumn */
+}
+.hdr-inner { max-width: 820px !important; }
+#rooms .group { border-bottom: 1px solid rgba(255, 255, 255, 0.14); }   /* linia między pokojami — też na telefonie */
+#rooms .group:last-child, #rooms.single .group { border-bottom: none; }
+
+/* app.css ogranicza sam pokój (.group) do 720 px — tu pokój wypełnia kolumnę 820 px */
+#rooms .group { max-width: none; }
+
+/* Tryb edycji: pokoje w pasku nagłówka da się przeciągać (kolejność pokoi) */
+body.mh-editing .mh-nav-scroll .mh-nav-btn[data-view] {
+  cursor: grab;
+  outline: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: -1px;
+  animation: mh-wiggle 0.5s ease-in-out;
+}
+body.mh-editing .mh-nav-scroll { -webkit-mask-image: none; mask-image: none; }
+
+/* ===== Encje: obszary jako akordeon (domyślnie zwinięte) ===== */
+.mh-acc-head { cursor: pointer; margin-bottom: 0; padding: 4px 2px; border-radius: 10px; -webkit-tap-highlight-color: transparent; user-select: none; }
+.mh-acc-head:hover .mh-acc-title { color: var(--text); }
+.mh-acc-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mh-acc-title { display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s ease; }
+.mh-chev {
+  width: 18px;
+  height: 18px;
+  fill: var(--text-dim);
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.mh-acc.open .mh-chev { transform: rotate(90deg); fill: var(--text); }
+/* płynna wysokość: grid-template-rows 0fr → 1fr (bez mierzenia w JS) */
+.mh-acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.mh-acc.open .mh-acc-body { grid-template-rows: 1fr; }
+.mh-acc-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s cubic-bezier(0.65, 0, 0.35, 1), transform 0.38s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.mh-acc.open .mh-acc-inner { opacity: 1; transform: none; padding-top: 8px; }
+.mh-acc-empty { margin: 4px 2px 8px; }
+.mh-area.mh-acc + .mh-area { margin-top: 10px; padding-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .mh-acc-body, .mh-acc-inner, .mh-chev { transition: none; }
+}
+
+/* Swobodne przeciąganie: kafelek płynie za palcem, pod nim podgląd miejsca w siatce */
+#rooms .tile.dragging {
+  z-index: 20;
+  transition: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 22px 50px rgba(0, 0, 0, 0.55);
+  opacity: 0.92;
+}
+.mh-drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: var(--radius);
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+#rooms .tile { transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.12s ease, color 0.25s ease, grid-row 0.2s, grid-column 0.2s; }
+
+/* ===== Separator poziomy (element siatki, jedna połówka wiersza) ===== */
+.mh-sep {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 2px;
+  color: var(--text-dim);
+}
+.mh-sep::before, .mh-sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.24);   /* wyraźna także na telefonie z tapetą */
+}
+.mh-sep:not(.has-label)::after { display: none; }
+.mh-sep:not(.has-label) .mh-sep-label { display: none; }
+.mh-sep.has-label::before { flex: 0 0 14px; }
+.mh-sep-label {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+}
+/* uchwyty separatora — mniejsze, bo element ma 32 px wysokości */
+.mh-sep .mh-edit { border-radius: 9px; }
+.mh-sep .mh-x { top: 50%; left: 4px; margin-top: -11px; width: 22px; height: 22px; }
+.mh-sep .mh-drag { width: 30px; height: 24px; margin: -12px 0 0 -15px; font-size: 13px; border-radius: 8px; }
+.mh-sep .mh-resize { right: 2px; bottom: 50%; margin-bottom: -11px; width: 22px; height: 22px; cursor: ew-resize; }
+.mh-sep .mh-resize::before { width: 8px; height: 8px; border-bottom: none; transform: rotate(45deg); border-radius: 0; }
+.mh-sep .mh-size { display: none; }
+.mh-sep-name { display: none; }
+body.mh-editing .mh-sep-name {
+  display: block;
+  position: absolute;
+  right: 30px;            /* po prawej — nie zasłania podpisu */
+  top: 50%;
+  margin-top: -11px;
+  height: 22px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font: 600 0.7rem/22px inherit;
+  cursor: pointer;
+}
+body.mh-editing .mh-sep-name:hover { background: var(--accent); color: rgba(0, 0, 0, 0.85); }
+.mh-drop.sep { border-radius: 9px; }
+body.mh-editing .mh-room-sep { margin-left: 6px; }
+
+/* Cały kafelek jest przyciskiem włącz/wyłącz */
+#rooms .tile { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#rooms .tile:active:not(:has(.tile-actions:active)) { transform: scale(0.985); }
+body.mh-editing #rooms .tile { cursor: default; }
+body.mh-editing .mh-room-reset { margin-left: 6px; padding: 0 10px; font-size: 0.95rem; }
+@media (max-width: 780px) {
+  /* telefon: przyciski edycji w nagłówku pokoju kompaktowo */
+  body.mh-editing .group-header { flex-wrap: wrap; row-gap: 8px; }
+  body.mh-editing .mh-room-add { height: 28px; padding: 0 9px; font-size: 0.74rem; }
+}
+@media (max-width: 780px) {
+  /* Separatory tylko na tablecie/desktopie — na telefonie ukryte i poza układem */
+  body.mh-editing .mh-room-sep { display: none !important; }
+}
+
+/* Separatory ukryte na Dashboardzie i na telefonie (klasa z JS: sepsHidden) */
+#rooms.seps-off .mh-sep { display: none !important; }
+
+/* Tryb edycji: × na czujnikach w nagłówku pokoju */
+.mh-pill-x { display: none; }
+body.mh-editing .sensor-pill { position: relative; padding-right: 26px; outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; border-radius: 8px; }
+body.mh-editing .mh-pill-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -10px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+body.mh-editing .mh-pill-x:hover { background: #d63838; }
+
+/* ===== TTS — wybór głośnika w oknie „Wyślij wiadomość” =====
+   Pokazywany tylko wtedy, gdy pokój ma więcej niż jeden media_player. */
+.mh-tts-pick {
+  width: 100%;
+  margin: 0 0 10px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%),
+                    linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+  cursor: pointer;
+}
+.mh-tts-pick[hidden] { display: none; }
+
+/* ===== Badge czasowy pastylki („ostatni dzwonek”) =====
+   🔔 widoczne tylko w trybie edycji, obok × (które zostaje przy prawej krawędzi).
+   Sama czerwień badge’a to .pill-alert z app.css. */
+.mh-pill-bell { display: none; }
+body.mh-editing .sensor-pill { padding-right: 50px; }
+body.mh-editing .mh-pill-bell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  margin-top: -10px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-dim);
+}
+body.mh-editing .mh-pill-bell svg { width: 12px; height: 12px; fill: currentColor; }
+body.mh-editing .mh-pill-bell:hover { background: rgba(255, 255, 255, 0.24); color: var(--text); }
+body.mh-editing .mh-pill-bell.on { background: #e23b3b; color: #fff; }
+/* Pastylka w trybie „ostatnie zdarzenie” — poza edycją widać to po samej czerwieni */
+body.mh-editing .sensor-pill.badge-mode { outline-style: solid; }
+
+/* ===== KARTY ŚWIATEŁ (☰ → Akcenty → Kafelki świateł: Karty) =====
+   Tło karty = tło kafelka (akcent pokoju + przezroczystość/szkło jak reszta). Włączenie nie
+   zmienia tła — świeci żarówka (poświata w kolorze lampy, --c = "r,g,b"). */
+#rooms .tile.card-tile { flex-direction: column; align-items: stretch; gap: 0; padding: 14px 16px 12px; cursor: default; }
+#rooms .tile.card-tile:active { transform: none; }
+.cc-head { cursor: pointer; min-width: 0; flex: 0 0 auto; }
+.cc-name { font-size: 16px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-room { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-bulb-wrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+.cc-bulb { position: relative; height: 100%; max-height: 110px; width: auto; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease; }
+.cc-bulb:active { transform: scale(0.95); }
+.cc-bulb .glass { fill: rgba(255, 255, 255, 0.10); stroke: rgba(255, 255, 255, 0.38); stroke-width: 2.5; transition: fill 0.3s, stroke 0.3s; }
+.cc-bulb .fil { fill: none; stroke: rgba(255, 255, 255, 0.38); stroke-width: 3; stroke-linejoin: round; transition: stroke 0.3s; }
+.cc-bulb .base { fill: rgba(255, 255, 255, 0.28); }
+.lit .cc-bulb .glass { fill: color-mix(in srgb, rgb(var(--c)) 45%, #fff); stroke: color-mix(in srgb, rgb(var(--c)) 80%, #000); }
+.lit .cc-bulb .fil { stroke: color-mix(in srgb, rgb(var(--c)) 70%, #000); }
+.cc-rocker .plate { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.38); stroke-width: 2.5; transition: stroke 0.3s; }
+.cc-rocker .rock { fill: rgba(255, 255, 255, 0.10); stroke: rgba(255, 255, 255, 0.38); stroke-width: 2.5; transition: fill 0.3s, stroke 0.3s; }
+.cc-rocker .shade { fill: rgba(0, 0, 0, 0.22); transform: none; transition: transform 0.3s cubic-bezier(0.4, 0.2, 0.2, 1); }
+.cc-rocker .mid { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
+.cc-rocker .mark { fill: none; stroke: rgba(255, 255, 255, 0.38); stroke-width: 3; stroke-linecap: round; transition: stroke 0.3s; }
+.cc-rocker .led { fill: rgba(255, 255, 255, 0.22); transition: fill 0.3s; }
+.lit .cc-rocker .plate { stroke: color-mix(in srgb, rgb(var(--c)) 70%, #fff); }
+.lit .cc-rocker .rock { fill: color-mix(in srgb, rgb(var(--c)) 45%, #fff); stroke: color-mix(in srgb, rgb(var(--c)) 80%, #000); }
+.lit .cc-rocker .shade { transform: translateY(42px); fill: rgba(0, 0, 0, 0.12); }
+.lit .cc-rocker .mid { stroke: color-mix(in srgb, rgb(var(--c)) 70%, #000); }
+.lit .cc-rocker .mark { stroke: color-mix(in srgb, rgb(var(--c)) 70%, #000); }
+.lit .cc-rocker .led { fill: rgb(var(--c)); filter: drop-shadow(0 0 2px rgb(var(--c))); }
+.cc-lamp .shade { fill: rgba(255, 255, 255, 0.10); stroke: rgba(255, 255, 255, 0.38); stroke-width: 2.5; stroke-linejoin: round; transition: fill 0.3s, stroke 0.3s; }
+.lit .cc-lamp .shade { fill: color-mix(in srgb, rgb(var(--c)) 45%, #fff); stroke: color-mix(in srgb, rgb(var(--c)) 80%, #000); }
+.cc-hue path { fill: rgba(255, 255, 255, 0.38); transition: fill 0.3s; }
+.lit .cc-hue path { fill: color-mix(in srgb, rgb(var(--c)) 55%, #fff); filter: drop-shadow(0 0 1px rgb(var(--c))); }
+/* poświata wg kształtu: rozmyta kopia szkła/klosza/taśmy w kolorze światła (filtr #cc-halo) */
+.halo { opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.halo path { fill: rgb(var(--c)); stroke: rgb(var(--c)); stroke-width: 4; }
+.cc-hue .halo path { stroke-width: 0.8; }
+.lit .halo { opacity: 0.5; }
+.lit .halo-back { opacity: 0.3; }
+.cc-row { flex: 0 0 32px; display: flex; justify-content: center; align-items: center; gap: 14px; }
+.cc-color {
+  display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: var(--text);
+  background: rgba(255, 255, 255, 0.08); cursor: pointer; transition: background 0.2s ease, transform 0.1s ease;
+}
+.cc-dot { width: 12px; height: 12px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); transition: background 0.3s; }
+.card-tile:not(.lit) .cc-dot { background: rgba(255, 255, 255, 0.28); }   /* zgaszona: kropka szara zamiast ostatniego koloru */
+.cc-sep { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.18); }
+.cc-bri {
+  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.08); color: var(--text); cursor: pointer; transition: background 0.2s ease, transform 0.1s ease;
+}
+.cc-bri svg { width: 18px; height: 18px; fill: currentColor; }
+.cc-color:hover, .cc-bri:hover { background: var(--hover-dark); }
+.cc-color:active, .cc-bri:active { transform: scale(0.92); }
+body.mh-editing .cc-head, body.mh-editing .cc-bulb, body.mh-editing .cc-color, body.mh-editing .cc-bri { cursor: default; }
+
+/* Wybór typu kafelków (☰ → Akcenty) */
+.cc-style-sec { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.cc-seg { display: flex; gap: 6px; padding: 4px; margin: 8px 0 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.cc-seg button {
+  flex: 1; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-dim);
+  font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+}
+.cc-seg button:hover { color: var(--text); }
+.cc-seg button.active { background: var(--accent); color: rgba(0, 0, 0, 0.85); }
+
+/* Okna kart: „Jasność i moc” i szczegóły */
+.cc-pop .popup-card { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+.cc-pop .popup-header .target { color: var(--text-dim); font-size: 0.9rem; font-weight: 500; }
+.cc-slider { margin-bottom: 16px; }
+.cc-slider:last-child { margin-bottom: 0; }
+.cc-slider-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+.cc-slider-head span { font-size: 0.85rem; font-weight: 600; color: var(--text-dim); }
+.cc-slider-head .v { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1; }
+.cc-slider input[type=range] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 0; border-radius: 12px;
+  outline: none; cursor: pointer; touch-action: pan-y;
+  background: linear-gradient(to right, color-mix(in srgb, rgb(var(--sw)) 70%, #fff) 0%, rgb(var(--sw)) var(--p, 0%), rgba(255, 255, 255, 0.10) var(--p, 0%));
+}
+.cc-slider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 6px; height: 20px; border-radius: 3px; background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.cc-slider input[type=range]::-moz-range-thumb { width: 6px; height: 20px; border: 0; border-radius: 3px; background: rgba(255, 255, 255, 0.9); }
+.cc-slider input[type=range]::-moz-range-track { background: transparent; }
+.cc-slider input[type=range]:disabled { opacity: 0.45; cursor: default; }
+.cc-slider.big { margin-bottom: 22px; }
+.cc-slider.big:last-child { margin-bottom: 0; }
+.cc-slider.big .cc-slider-head { margin-bottom: 10px; }
+.cc-slider.big .v { font-size: 26px; font-weight: 800; }
+.cc-slider.big input[type=range] { height: 46px; border-radius: 16px; }
+.cc-slider.big input[type=range]::-webkit-slider-thumb { height: 28px; }
+.cc-slider.big input[type=range]::-moz-range-thumb { height: 28px; }
+.cc-pop-sep { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 4px 0 20px; }
+.cc-pop .modal-actions { margin-top: 20px; }
+
+.cc-hero { display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); }
+.cc-hero-ico { position: relative; width: 44px; height: 52px; flex-shrink: 0; display: flex; justify-content: center; }
+.cc-hero-ico .cc-bulb { height: 52px; max-height: none; }
+.cc-hero-txt { flex: 1; min-width: 0; }
+.cc-st { font-size: 16px; font-weight: 700; color: var(--text); }
+.cc-ago { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.cc-tgl { position: relative; width: 52px; height: 30px; flex-shrink: 0; border-radius: 15px; background: rgba(255, 255, 255, 0.18); cursor: pointer; transition: background 0.3s ease; }
+.cc-tgl .knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: rgba(236, 236, 242, 0.85); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); transition: transform 0.3s cubic-bezier(0.4, 0.2, 0.2, 1); }
+.lit .cc-tgl { background: rgb(var(--sw)); }
+.lit .cc-tgl .knob { transform: translateX(22px); }
+.cc-sec { margin-bottom: 18px; }
+.cc-sec:last-child { margin-bottom: 0; }
+.cc-sec-t { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
+.cc-swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.cc-sw { aspect-ratio: 1; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); transition: transform 0.1s ease; }
+.cc-sw:active { transform: scale(0.9); }
+.cc-sw.sel { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); }
+.cc-sw.more { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-chip { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s ease, color 0.2s ease; }
+.cc-chip:hover { background: var(--hover-dark); }
+.cc-chip.sel { background: rgb(var(--sw)); color: rgba(0, 0, 0, 0.85); }
+.cc-chip.dis { opacity: 0.4; cursor: default; }
+.cc-chip-x { background: rgba(255, 90, 90, 0.18); color: #ff8a8a; }
+.cc-timer-left { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.cc-timer-left:empty { display: none; }
+.cc-info { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.cc-info:last-child { border-bottom: 0; }
+.cc-info .k { color: var(--text-dim); }
+.cc-info .v { font-weight: 600; color: var(--text); }
+@media (prefers-reduced-motion: reduce) {
+  .halo, .cc-bulb, .cc-tgl, .cc-tgl .knob { transition: none; }
+}
+
+/* ===== ZWIJANY NAGŁÓWEK (wszystkie urządzenia) =====
+   .hdr-body: pełny nagłówek (logo, przyciski, pasek pokoi, uchwyt ▬). Zwinięcie = grid-template-rows
+   1fr → 0fr (płynna wysokość bez liczenia px) + zanikanie, ease-in-out; w tym samym czasie rozwija się
+   mini-pasek z nazwą bieżącego widoku. Gest (przesunięcie w górę/dół) tylko na telefonie. */
+:root { --hdr-ease: cubic-bezier(0.65, 0, 0.35, 1); --hdr-dur: 0.45s; }
+/* clip (nie hidden) — przesuwany widok nie robi poziomego scrolla, a sticky nagłówek działa dalej */
+html, body { overflow-x: clip; }
+.hdr-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--hdr-dur) var(--hdr-ease), opacity var(--hdr-dur) var(--hdr-ease); }
+.hdr-clip { min-height: 0; overflow: hidden; }
+.hdr-grab {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 16px;
+  margin-top: -6px; padding: 0 0 6px; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.hdr-grab span { width: 38px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); transition: background 0.2s ease, width 0.2s ease; }
+.hdr-grab:hover span, .hdr-grab:active span { background: rgba(255, 255, 255, 0.5); width: 46px; }
+.hdr-mini {
+  display: grid; grid-template-rows: 0fr; width: 100%; padding: 0; border: 0; background: none;
+  color: var(--text); font: inherit; cursor: pointer; opacity: 0;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: grid-template-rows var(--hdr-dur) var(--hdr-ease), opacity var(--hdr-dur) var(--hdr-ease);
+}
+.hdr-mini-in { min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hdr-mini-in > * { margin: 9px 0; }
+.hdr-mini-in img { border-radius: 5px; flex-shrink: 0; }
+#hdr-mini-name { font-size: 0.95rem; font-weight: 600; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+.hdr-mini-chev { width: 18px; height: 18px; fill: var(--text-dim); flex-shrink: 0; transition: transform var(--hdr-dur) var(--hdr-ease); transform: rotate(180deg); }
+.hdr-mini:hover .hdr-mini-chev { fill: var(--text); }
+body.hdr-collapsed .hdr-body { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+body.hdr-collapsed .hdr-mini { grid-template-rows: 1fr; opacity: 1; }
+/* rozwinięty nagłówek: niewidoczny mini-pasek nie może łapać kliknięć */
+body:not(.hdr-collapsed) .hdr-mini { pointer-events: none; }
+.hdr-mini { overflow: hidden; }
+body.hdr-collapsed .hdr-mini-chev { transform: none; }
+
+/* ===== PRZEŁĄCZANIE POKOI GESTEM (telefon) — wjazd nowego widoku z boku ===== */
+@keyframes ch-slide-r { from { opacity: 0; transform: translateX(42px); } to { opacity: 1; transform: none; } }
+@keyframes ch-slide-l { from { opacity: 0; transform: translateX(-42px); } to { opacity: 1; transform: none; } }
+#rooms.slide-r { animation: ch-slide-r 0.32s cubic-bezier(0.22, 0.61, 0.36, 1); }
+#rooms.slide-l { animation: ch-slide-l 0.32s cubic-bezier(0.22, 0.61, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .hdr-body, .hdr-mini, .hdr-mini-chev { transition: none; }
+  #rooms.slide-r, #rooms.slide-l { animation: none; }
+}
+.cc-icon-seg { margin: 0; }
+.cc-icon-seg { flex-wrap: wrap; row-gap: 6px; }
+.cc-icon-seg button:not(.active) { background: rgba(255, 255, 255, 0.04); }
+.cc-icon-seg button { flex: 1 1 30%; padding: 9px 4px; font-size: 0.8rem; white-space: nowrap; }
+.cc-group .back .glass { fill: none; stroke: rgba(255, 255, 255, 0.26); stroke-width: 3.5; }
+.cc-group .back .base { fill: rgba(255, 255, 255, 0.18); }
+.lit .cc-group .back .glass { fill: color-mix(in srgb, color-mix(in srgb, rgb(var(--c)) 45%, #fff) 22%, transparent); stroke: color-mix(in srgb, color-mix(in srgb, rgb(var(--c)) 45%, #fff) 45%, transparent); }   /* ton jak główna, przygaszony */
+.lit .cc-group .back .base { fill: rgba(255, 255, 255, 0.28); }
+.cc-hue { max-height: 88px; }
+.cc-orb .hl { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 4; stroke-linecap: round; }
+.lit .cc-orb .hl { stroke: rgba(255, 255, 255, 0.75); }
+.cc-orb .halo circle { fill: rgb(var(--c)); stroke: rgb(var(--c)); stroke-width: 4; }
+.cc-stripg .sp-f { fill: rgba(255, 255, 255, 0.38); transition: fill 0.3s; }
+.cc-stripg .sp-b { fill: rgba(255, 255, 255, 0.2); transition: fill 0.3s; }
+.lit .cc-stripg .sp-f { fill: color-mix(in srgb, rgb(var(--c)) 55%, #fff); }
+.lit .cc-stripg .sp-b { fill: color-mix(in srgb, color-mix(in srgb, rgb(var(--c)) 55%, #fff) 30%, transparent); }   /* ton jak główna, tylko przygaszony */
+.lit .cc-group .halo-back { opacity: 0.12; }
+.halo .sp { stroke-width: 0.75; }
+/* włącznik: bez poświaty wokół — świeci tylko płytka w obrysie ramki */
+.lit .cc-rocker .plate { fill: color-mix(in srgb, rgb(var(--c)) 28%, transparent); }
+
+/* szczegóły: delikatne linie między blokami (Wyłącz za, Kolor, Efekt, …) — szerokość treści (te same marginesy) */
+.cc-pop .cc-sec + .cc-sec { position: relative; padding-top: 18px; }
+.cc-pop .cc-sec + .cc-sec::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.09); }
+/* licznik timera „Wyłącz za” na karcie — nad grafiką */
+.cc-tmr {
+  position: absolute; top: -2px; left: 50%; transform: translateX(-50%); z-index: 1;
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35); color: var(--text); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); pointer-events: none;
+}
+.cc-tmr[hidden] { display: none; }
+.cc-tmr svg { width: 13px; height: 13px; fill: currentColor; opacity: 0.8; }
+/* timer pokoju w nagłówku: ⏱ + odliczanie, gdy aktywny */
+.group-header .room-timer { width: auto; min-width: 32px; gap: 5px; cursor: pointer; border-radius: 999px; transition: color 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.group-header .room-timer svg { width: 24px; height: 24px; }
+.group-header .room-timer:hover { color: var(--text); }
+.group-header .room-timer b { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.group-header .room-timer b:empty { display: none; }
+.group-header .room-timer.active { color: var(--accent); }
+#room-timer .popup-card { max-width: 400px; }
+#room-timer .mh-hint { margin: 12px 0 0; }
+/* timer: własny czas w minutach */
+.cc-tin-wrap { display: inline-flex; gap: 6px; }
+.cc-tin { width: 62px; box-sizing: border-box; padding: 7px 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--text);
+  font: inherit; font-size: 13px; font-weight: 600; text-align: center; outline: none; -moz-appearance: textfield; }
+.cc-tin::-webkit-outer-spin-button, .cc-tin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cc-tin:focus { box-shadow: 0 0 0 2px rgb(var(--sw)); }
+.cc-tin:disabled { opacity: 0.4; }
+
+/* ===== PILOT (Apple TV + TV) i TRYBY =====
+   ≥1500 px: pokoje | pilot Apple TV | pilot TV (body.rm-two) · 1100–1499: pokoje | jeden pilot (rm-one)
+   <1100 px: ekran startowy → Światła / Pilot (rm-compact, body[data-mode]). */
+.stage { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+.stage > main { width: 100%; box-sizing: border-box; }
+#remote, #start { display: none; }
+
+/* --- komputer: kolumny z pionowymi liniami, piloty przyklejone pod nagłówkiem */
+body.rm-two .stage, body.rm-one .stage { display: flex; justify-content: center; align-items: flex-start; padding: 0 24px; }
+body.rm-two .stage > main, body.rm-one .stage > main { flex: 1 1 820px; max-width: 820px !important; min-width: 0; margin: 0 !important; }
+body.rm-two #remote:not([hidden]), body.rm-one #remote:not([hidden]) {
+  /* odstęp od nagłówka jak nad pokojami (padding main 8 px + nagłówek pokoju 26 px) — tytuł pilota w linii z nazwą pokoju */
+  display: block; flex: 0 0 auto; position: sticky; top: calc(var(--hdr-h, 120px) + 24px); align-self: flex-start;
+  margin: 28px 0 24px 28px; padding-left: 28px; border-left: 1px solid rgba(255, 255, 255, 0.1);
+  max-height: calc(100dvh - var(--hdr-h, 120px) - 48px); overflow-y: auto; scrollbar-width: none;
+}
+body.rm-two .hdr-inner, body.rm-two .mh-nav { max-width: 1640px !important; }
+body.rm-one .hdr-inner, body.rm-one .mh-nav { max-width: 1250px !important; }
+body.rm-two .rm-top, body.rm-two .rm-dots { display: none; }
+body.rm-one .rm-seg-light { display: none; }
+body.rm-two .rm-track { display: flex; align-items: stretch; }
+/* oba piloty tej samej wysokości: rzędy w jednej linii (karta „co teraz leci” = wysokość rzędu, chipy w nagłówku) */
+
+body.rm-two .rm-pane { width: 330px; }
+body.rm-two .rm-vsep { display: block; width: 1px; margin: 0 28px; background: rgba(255, 255, 255, 0.1); align-self: stretch; }
+body.rm-one #remote { width: 340px; }
+
+/* --- jeden pilot naraz (rm-one, telefon): tor 2 paneli, przesuwany */
+body:not(.rm-two) .rm-deck { overflow: hidden; }
+body:not(.rm-two) .rm-track { display: flex; width: 200%; transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1); will-change: transform; }
+body:not(.rm-two) .rm-pane { flex: 0 0 50%; box-sizing: border-box; padding: 0 2px; }
+body:not(.rm-two) .rm-vsep { display: none; }
+body:not(.rm-two) #remote[data-pane="tv"] .rm-track { transform: translateX(-50%); }
+
+/* --- telefon/tablet: tryby */
+body.rm-compact[data-mode="start"] #start:not([hidden]) { display: flex; }
+body.rm-compact[data-mode="remote"] #remote:not([hidden]) { display: block; width: 100%; max-width: 460px; margin: 0 auto; padding: 8px 16px 24px; box-sizing: border-box; }
+body.rm-compact[data-mode="start"] .stage > main,
+body.rm-compact[data-mode="remote"] .stage > main { display: none !important; }
+body.rm-compact:not([data-mode="light"]) .mh-nav,
+body.rm-compact:not([data-mode="light"]) .hdr-grab,
+body.rm-compact:not([data-mode="light"]) #fab-off,
+body.rm-compact:not([data-mode="light"]) #edit-btn,
+body.rm-compact:not([data-mode="light"]) #view-toggle,
+body.rm-compact:not([data-mode="light"]) .page-footer { display: none !important; }
+#mode-remote { display: none; }
+body.rm-compact[data-mode="light"] #mode-remote:not([hidden]) { display: flex; }
+body.rm-compact .app-logo { cursor: pointer; }
+
+/* --- ekran startowy */
+/* zegar z datą u góry, kafelki tam gdzie były (w środku pozostałego miejsca) */
+#start { flex-direction: column; align-items: center; justify-content: flex-start; min-height: calc(100dvh - var(--hdr-h, 80px)); padding: 28px 16px 72px; box-sizing: border-box; }
+#start .st-tiles { margin: auto 0; }
+.st-hello { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.st-hello b { font-size: 3.2rem; font-weight: 700; letter-spacing: -1.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-hello span { color: var(--text-dim); font-size: 0.95rem; text-transform: capitalize; }
+.st-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; max-width: 400px; }   /* 2×2: Światła | Pogoda, Apple TV | LG TV */
+/* kafelki jak w pokojach: karta z odcieniem akcentu, przezroczystość z ustawień, szkło przy przezroczystości */
+.st-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; aspect-ratio: 1 / 0.92; padding: 16px; border: 0; border-radius: var(--radius); box-sizing: border-box;
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 9%, var(--card)) var(--tile-a, 100%), transparent);
+  box-shadow: var(--shadow); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 0.12s ease, background 0.25s ease; -webkit-tap-highlight-color: transparent;
+}
+#start.tiles-glass .st-tile { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+.st-tile:hover { background: color-mix(in srgb, color-mix(in srgb, var(--accent) 16%, var(--card)) var(--tile-a, 100%), transparent); }
+.st-tile:active { transform: scale(0.97); }
+.st-tile b { font-size: 1.15rem; font-weight: 700; margin-top: auto; }
+.st-tile small { color: var(--text-dim); font-size: 0.82rem; }
+.st-ico { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.st-ico svg { width: 24px; height: 24px; fill: currentColor; }
+
+/* --- pilot */
+.rm-top { display: flex; justify-content: center; margin-bottom: 14px; }
+.rm-seg { flex: 1; max-width: 460px; display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.rm-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; border: 0; border-radius: 10px; background: none; color: var(--text-dim); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.25s ease, color 0.25s ease; white-space: nowrap; }
+.rm-seg button svg { width: 16px; height: 16px; fill: currentColor; }
+.rm-seg button.active { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+.rm-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.rm-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); transition: width 0.3s ease, background 0.3s ease; }
+.rm-dots i.active { width: 18px; background: rgba(255, 255, 255, 0.7); }
+
+.rm-pane { display: flex; flex-direction: column; gap: 10px; }   /* = odstęp przycisków → rzędy obu pilotów w jednej linii */
+.rm-head { display: flex; align-items: center; gap: 10px; min-height: 42px; margin-bottom: 4px; }
+.rm-now .rm-power { margin-left: auto; flex-shrink: 0; }   /* zasilanie Apple TV w karcie „co teraz leci” */
+.rm-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; font-weight: 700; }
+.rm-head h3 svg { width: 20px; height: 20px; fill: currentColor; opacity: 0.85; }
+.rm-power { width: 42px; height: 42px; border: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255, 80, 80, 0.16); color: #ff6b6b; transition: transform 0.1s ease, background 0.2s ease; -webkit-tap-highlight-color: transparent; }
+.rm-power svg { width: 22px; height: 22px; fill: currentColor; }
+.rm-power:active { transform: scale(0.9); }
+.rm-power.rm-state { cursor: default; pointer-events: auto; }
+.rm-power.rm-state:active { transform: none; }   /* tylko wskaźnik stanu */
+.rm-pane.awake .rm-power { background: rgba(80, 220, 120, 0.16); color: #5fd88a; }
+.rm-chips { display: flex; gap: 6px; }
+.rm-chips button { padding: 6px 12px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--text-dim); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.rm-chips button.active { background: rgba(255, 255, 255, 0.2); color: var(--text); }
+.rm-now-row { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: var(--rmh, 86px); }
+.rm-now-row .ghost { grid-area: 1 / 1; visibility: hidden; }
+.rm-now { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; min-width: 0;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }
+.rm-art { width: 56px; height: 56px; flex-shrink: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.07) center / cover no-repeat; display: flex; align-items: center; justify-content: center; }
+.rm-art svg { width: 24px; height: 24px; fill: var(--text-dim); }
+.rm-now-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-now-t b { font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm-now-t span { font-size: 0.8rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* przyciski pilota — układ i wygląd jak w RemoteMedia (akcent: Apple TV szary, TV niebieski) */
+/* akcent pilota: style="--raccent" z ustawień (domyślnie Apple TV #7c5cf0, TV #3b5bdb); przycisk może mieć własny */
+.rmx-grid { display: grid; gap: 10px; }
+.rmx {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 0; border-radius: 18px; padding: 6px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text); font-family: inherit; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, transform 0.07s ease, border-color 0.15s ease;
+}
+.rmx .ic { display: flex; align-items: center; justify-content: center; }
+.rmx .ic svg { width: 38px; height: 38px; fill: currentColor; }
+.rmx .lbl { font-size: 0.74rem; font-weight: 500; color: var(--text-dim); letter-spacing: 0.2px; text-align: center; white-space: nowrap; }
+.rmx:hover { background: rgba(255, 255, 255, 0.10); }
+.rmx:active, .rmx.flash { transform: scale(0.94); }
+.rmx.flash { background: rgba(255, 255, 255, 0.22); }
+/* wolne miejsce na przycisk (do przypisania) — widoczne, nieklikalne */
+.rmx.empty { background: rgba(255, 255, 255, 0.025); border: 1px dashed rgba(255, 255, 255, 0.12); pointer-events: none; }
+.rmx.power { background: #7d2b2b; border-color: rgba(255, 120, 120, 0.25); color: #fff; }
+.rmx.power .lbl { color: rgba(255, 255, 255, 0.85); }
+.rmx.power:hover { background: #8f3333; }
+.rmx.nav { background: color-mix(in srgb, var(--raccent) 42%, transparent); border-color: color-mix(in srgb, var(--raccent) 55%, transparent); }
+.rmx.nav .lbl { color: rgba(255, 255, 255, 0.9); }
+.rmx.nav:hover { background: color-mix(in srgb, var(--raccent) 55%, transparent); }
+.rmx.nav.ok { background: var(--raccent); border-color: color-mix(in srgb, var(--raccent) 80%, white); color: #fff; }
+.rmx.nav.ok:hover { background: color-mix(in srgb, var(--raccent) 88%, white); }
+.rmx.nav.flash, .rmx.power.flash { filter: brightness(1.35); }
+@media (prefers-reduced-motion: reduce) { body:not(.rm-two) .rm-track { transition: none; } }
+/* wąski telefon w trybie Światła: 4 przyciski w nagłówku — napis „ControlHome” ustępuje miejsca (logo = ekran startowy) */
+@media (max-width: 480px) { body.rm-compact[data-mode="light"] header h1 { display: none; } }
+
+/* ===== Nagłówek na komputerze (≥1100 px): jeden wiersz — logo | przyciski | pokoje | data i godzina ===== */
+body.rm-two .hdr-clip, body.rm-one .hdr-clip { position: relative; display: flex; align-items: center; gap: 0; width: 100%; max-width: 1640px; margin: 0 auto;
+  padding: 7px 24px 9px; box-sizing: border-box; }
+/* smukły wiersz (~50 px): mniejsze logo, przyciski i ikony pokoi. Jeden wiersz = bez zwijania (uchwyt ukryty, rmLayout) */
+body.rm-two .app-logo, body.rm-one .app-logo { width: 28px; height: 28px; }
+body.rm-two header h1, body.rm-one header h1 { font-size: 1.15rem; }
+body.rm-two .hdr-left, body.rm-one .hdr-left { gap: 8px; }
+body.rm-two .hdr-left .theme-toggle, body.rm-one .hdr-left .theme-toggle { width: 34px; height: 34px; border-radius: 10px; }
+body.rm-two .hdr-left .theme-toggle svg, body.rm-one .hdr-left .theme-toggle svg { width: 18px; height: 18px; }
+body.rm-two .mh-nav-btn, body.rm-one .mh-nav-btn { height: 34px; min-width: 38px; padding: 0 9px; border-radius: 10px; }
+body.rm-two .mh-nav-btn svg, body.rm-one .mh-nav-btn svg { width: 18px; height: 18px; }
+body.rm-two #clock-time, body.rm-one #clock-time { font-size: 1.05rem; }
+body.rm-two #clock-date, body.rm-one #clock-date { font-size: 0.82rem; }
+body.rm-one .hdr-clip { max-width: 1250px; }
+body.rm-two .hdr-inner, body.rm-one .hdr-inner { display: contents; }
+body.rm-two .hdr-left, body.rm-one .hdr-left { order: 1; flex-shrink: 0; }
+body.rm-two #mh-nav, body.rm-one #mh-nav { order: 2; flex: 1 1 auto; min-width: 0; max-width: none !important; margin: 0 0 0 18px; padding: 0 0 0 18px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+body.rm-two #clock, body.rm-one #clock { order: 3; flex-shrink: 0; margin-left: 18px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+/* separator między logo + kropką a przyciskami */
+body.rm-two .hdr-left #settings-btn, body.rm-one .hdr-left #settings-btn { margin-left: 28px; position: relative; }   /* gap 8 + 28 → linia w połowie, po 18 px jak inne separatory */
+body.rm-two .hdr-left #settings-btn::before, body.rm-one .hdr-left #settings-btn::before { content: ''; position: absolute; left: -19px; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.12); }
+body.rm-two .hdr-grab, body.rm-one .hdr-grab, body.rm-two .hdr-mini, body.rm-one .hdr-mini { display: none; }
+
+/* ===== Edytowalne piloty: własna siatka (kolumny z ustawień, wysokość rzędu = szer. kolumny × 0,84 → --rmh) ===== */
+.rm-edit-grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-rows: var(--rmh, 86px); }
+.rmx.empty { position: relative; }
+.rm-x, .rm-add, .rm-editbar { display: none; }
+body.rm-editing .rm-add { display: flex; background: transparent; border: 1px dashed rgba(255, 255, 255, 0.25); color: var(--text-dim); }
+body.rm-editing .rm-editbar { display: flex; }
+body.rm-editing .rm-edit-grid .rmx[data-i] { outline: 1px dashed rgba(255, 255, 255, 0.28); outline-offset: -1px; cursor: grab; }
+body.rm-editing .rm-edit-grid .rmx.empty { pointer-events: auto; cursor: pointer; }
+body.rm-editing .rm-edit-grid .rm-x {
+  display: flex; position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; z-index: 2;
+  align-items: center; justify-content: center; background: #c62f2f; color: #fff; font-size: 15px; line-height: 1; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.rm-edit-grid .sortable-ghost { opacity: 0.35; }
+.rm-edit-grid .rmx.rm-swap-target { outline: 2px solid var(--raccent, #5b7bff) !important; outline-offset: 2px; transform: scale(0.96); }
+.rm-editbar { align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text-dim); }
+.rm-editbar .cc-seg { margin: 0; flex: 0 0 auto; }
+.rm-editbar .cc-seg button { padding: 6px 14px; }
+.rm-reset { margin-left: auto; padding: 7px 12px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: var(--text); font: inherit; font-size: 0.8rem; cursor: pointer; }
+/* okno edycji przycisku */
+#rm-editor .popup-card { max-width: 420px; }
+#rm-editor .cc-seg { margin: 0 0 10px; }
+.rme-pane .modal-input { width: 100%; box-sizing: border-box; margin: 0 0 8px; }
+.rme-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.rme-row .modal-input { flex: 1; margin: 0; }
+.rme-row .cc-seg { flex: 1; margin: 0 !important; }
+.rme-k { width: 84px; font-size: 0.82rem; color: var(--text-dim); flex-shrink: 0; }
+.rme-icon { width: 46px; height: 46px; flex-shrink: 0; border: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.rme-icon svg { width: 28px; height: 28px; fill: currentColor; }
+.rme-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; margin-bottom: 10px; }
+.rme-icons button { height: 38px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.06); color: var(--text-dim); cursor: pointer; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 0.7rem; font-weight: 700; }
+.rme-icons button svg { width: 22px; height: 22px; fill: currentColor; }
+.rme-icons button.active { background: var(--accent, #5b7bff); color: #fff; }
+.rme-learn-hint:empty { display: none; }
+/* edycja pilota — przycisk w nagłówku obok ✎ świateł: komputer oba, telefon tylko w trybie Pilot */
+#edit-rm-btn { display: none; }
+body.rm-two #edit-rm-btn:not([hidden]), body.rm-one #edit-rm-btn:not([hidden]),
+body.rm-compact[data-mode="remote"] #edit-rm-btn:not([hidden]) { display: flex; }
+#edit-rm-btn.active { background: var(--accent); color: rgba(0, 0, 0, 0.85); }   /* jak aktywny ✎ świateł */
+/* wybór koloru pilota / przycisku */
+.rm-editbar-color { margin-top: -2px; }
+.rm-sw { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rm-sw button, .rm-sw label { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--sw); position: relative;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); transition: transform 0.1s ease; }
+.rm-sw .active { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #fff; }
+.rm-sw button:active { transform: scale(0.9); }
+.rm-sw .def { background: var(--def, #555); color: #fff; font-size: 0.62rem; font-weight: 800; }
+.rm-sw .cust { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); overflow: hidden; }
+.rm-sw .cust.active { background: var(--sw); }
+.rm-sw .cust input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+.rme-colors { align-items: flex-start; margin-top: 4px; }
+.rme-colors .rme-k { padding-top: 3px; }
+/* telefon/tablet: ☰ po prawej stronie nagłówka (pozostałe przyciski zostają przy logo) */
+body.rm-compact .hdr-left { flex: 1; }
+body.rm-compact #settings-btn { order: 99; margin-left: auto; }
+
+/* ===== WYGLĄD Z WERSJI iOS =====
+   Przeniesione z natywnej aplikacji (iOS): poświata kart i tła
+   pokoju, fala po stuknięciu, kołysanie w edycji, plakietka jasności, kapsułki czujników.
+   Krycia, promienie i czasy są te same co w Swifcie — zestawienie w docs/README.md.
+   Poświatę (karty + tło) wyłącza ☰ → Akcenty → „Poświata świateł” (body.ch-glow). */
+
+/* --- karta: krawędź i poświata w kolorze światła ---
+   --gi (0–1) = siła poświaty; liczy renderCard tak jak glowIntensity w wersji iOS:
+   zgaszone 0, bez regulacji jasności 1, z regulacją 0.35 + 0.65 × jasność. */
+#rooms .tile.card-tile {
+  --gi: 0;
+  /* box-shadow dłużej (0.4 s) niż tło — poświata narasta spokojnie, jak w aplikacji */
+  transition: background 0.25s ease, box-shadow 0.4s ease, transform 0.12s ease, color 0.25s ease;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+body.ch-glow #rooms .tile.card-tile.lit {
+  box-shadow:
+    var(--shadow),
+    0 0 22px rgba(var(--c), calc(0.45 * var(--gi))),
+    inset 0 0 0 1px rgba(var(--c), calc(0.12 + 0.2 * var(--gi)));
+}
+/* Miękkie światło od grafiki w środek karty, wygaszane ku brzegom (promień 150 px jak w iOS).
+   Pod treścią karty — dlatego .cc-head/.cc-bulb-wrap/.cc-row dostają z-index 1. */
+#rooms .tile.card-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(circle 150px at 50% 50%, rgba(var(--c), 0.32) 0%, rgba(var(--c), 0.06) 100%);
+  transition: opacity 0.4s ease;
+}
+body.ch-glow #rooms .tile.card-tile.lit::before { opacity: var(--gi); }
+.cc-head, .cc-bulb-wrap, .cc-row { position: relative; z-index: 1; }
+
+/* --- fala po stuknięciu (RippleView) ---
+   Ciemne koło rozchodzące się od palca, tak samo przy włączaniu i gaszeniu.
+   Promień (do najdalszego rogu) i środek ustawia JS; mocniejsza ku brzegom. */
+.tile-ripple {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.6) 100%);
+  animation: ch-ripple 0.65s ease-out forwards;
+}
+@keyframes ch-ripple {
+  from { transform: translate(-50%, -50%) scale(0.01); opacity: 0.7; }
+  to   { transform: translate(-50%, -50%) scale(1);    opacity: 0; }
+}
+
+/* --- plakietka jasności („☀ 100%” / „☾ 25%”) ---
+   Pokazuje się na grafice po stuknięciu przycisku jasności i po 1,1 s znika. */
+.cc-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Wyśrodkowanie TU, nie tylko w klatkach animacji — inaczej po jej końcu plakietka
+     wraca do stylu bazowego i przeskakuje rogiem na środek (widać to jako drugą,
+     przesuniętą w bok plakietkę). */
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: ch-badge-in 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.cc-badge svg { width: 15px; height: 15px; fill: currentColor; }
+.cc-badge.out { animation: ch-badge-out 0.3s ease-out forwards; }
+@keyframes ch-badge-in {
+  from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+}
+@keyframes ch-badge-out {
+  from { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+  to   { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+}
+
+/* --- kołysanie kafelków w trybie edycji (Jiggle) ---
+   ±1,3° jak ikony na ekranie głównym iOS; tempo i opóźnienie z identyfikatora encji
+   (--jig-d / --jig-delay ustawia createTile), żeby nie bujały się wszystkie naraz.
+   Animujemy `rotate`, a nie `transform` — ten drugi należy do przeciągania i zmiany rozmiaru. */
+body.mh-editing #rooms .tile {
+  animation-name: ch-jiggle;
+  animation-duration: var(--jig-d, 0.15s);
+  animation-delay: var(--jig-delay, 0s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@keyframes ch-jiggle { from { rotate: -1.3deg; } to { rotate: 1.3deg; } }
+/* Przeciągany i rozciągany kafelek stoi prosto — inaczej uchwyt „ucieka” spod palca. */
+body.mh-editing #rooms .tile.dragging,
+body.mh-editing #rooms .tile.resizing { animation: none; rotate: 0deg; }
+
+/* Przeciągany / rozciągany kafelek pokazuje obwódkę trybu edycji, a nie poświatę
+   (reguły wyżej w pliku przegrałyby z poświatą przez samą kolejność). */
+body.ch-glow #rooms .tile.card-tile.dragging {
+  box-shadow: 0 0 0 2px var(--accent), 0 22px 50px rgba(0, 0, 0, 0.55);
+}
+body.ch-glow #rooms .tile.card-tile.resizing {
+  box-shadow: 0 0 0 2px var(--accent), 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* --- tło pokoju z barw świecących świateł (RoomGlowBackground) ---
+   Każde świecące światło to miękka plama w swoim kolorze, która powoli dryfuje
+   i „oddycha”. Kilka kolorowych świateł zlewa się w ruchomy gradient.
+   Leży nad tapetą (#bg-photo) i pod treścią — oba na z-index -1, decyduje kolejność w HTML. */
+#room-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#room-glow .rg-blob {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: 80vmax;
+  height: 80vmax;
+  margin: -40vmax 0 0 -40vmax;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle closest-side, rgb(var(--c, 247, 164, 64)) 0%, rgba(var(--c, 247, 164, 64), 0) 100%);
+  /* Krycie i kolor przenikają w 0.6 s — zgaszenie lampy nie urywa plamy. */
+  transition: opacity 0.6s ease, background 0.6s ease;
+  animation-name: rg-drift, rg-breathe;
+  animation-duration: 46s, 31s;
+  animation-delay: var(--d1, 0s), var(--d2, 0s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes rg-drift {
+  0%   { translate: -30px -40px; }
+  33%  { translate:  34px -10px; }
+  66%  { translate:  10px  44px; }
+  100% { translate: -30px -40px; }
+}
+@keyframes rg-breathe {
+  0%, 100% { scale: 0.94; }
+  50%      { scale: 1.08; }
+}
+
+/* --- czujniki jako kapsułki (SensorStrip) ---
+   Ikona w kolorze ciepłego pomarańczu + pogrubiona wartość na ciemnym szkle.
+   Czujnik, który coś zgłasza (otwarte okno, ruch, dym), świeci i idzie na początek. */
+.group-sensors { flex-wrap: wrap; gap: 8px; }
+.sensor-pill {
+  gap: 7px;
+  padding: 0 12px;
+  min-height: 32px;
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.25s ease, box-shadow 0.3s ease, transform 0.1s ease;
+}
+.sensor-pill svg { color: rgb(247, 164, 64); }
+.sensor-pill .v { font-variant-numeric: tabular-nums; }
+/* Czujnik w stanie zgłoszenia — kapsułka na pomarańczowo, z poświatą. */
+.sensor-pill.pill-on {
+  order: -1;
+  background: rgba(247, 164, 64, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 2px 10px rgba(247, 164, 64, 0.45);
+}
+.sensor-pill.pill-on svg { color: #fff; }
+.sensor-pill.pill-unav { opacity: 0.45; }
+/* Czerwony badge „ostatnie zdarzenie” zostaje czerwony — ma własne znaczenie. */
+.sensor-pill.pill-alert { order: -2; box-shadow: 0 2px 10px rgba(226, 59, 59, 0.45); }
+.sensor-pill.has-details { margin: 0; }
+.sensor-pill.has-details:active { transform: scale(0.94); }
+
+/* --- pasek pokoi: podskok i poświata wybranego, ciepłe światło w pokoju z włączoną lampą --- */
+.mh-nav-btn.active {
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: ch-nav-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes ch-nav-pop {
+  0%   { scale: 1; }
+  38%  { scale: 1.18; }
+  100% { scale: 1; }
+}
+/* Pokój, w którym coś świeci — ikona w ciepłym pomarańczu z delikatną poświatą. */
+.mh-nav-btn.has-on:not(.active) svg {
+  color: rgb(247, 164, 64);
+  filter: drop-shadow(0 0 6px rgba(247, 164, 64, 0.8));
+}
+
+/* --- przejście między pokojami: strona odjeżdżająca maleje i przygasa --- */
+@keyframes ch-slide-r2 {
+  from { opacity: 0; transform: translateX(42px) scale(0.94); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes ch-slide-l2 {
+  from { opacity: 0; transform: translateX(-42px) scale(0.94); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+#rooms.slide-r { animation: ch-slide-r2 0.42s cubic-bezier(0.22, 0.61, 0.36, 1); }
+#rooms.slide-l { animation: ch-slide-l2 0.42s cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* „Ogranicz ruch”: zamiast kołysania lekkie zmniejszenie (tak samo robi wersja iOS),
+     plamy tła stoją, fala i plakietka pojawiają się bez animacji. */
+  body.mh-editing #rooms .tile { animation: none; scale: 0.96; }
+  #room-glow .rg-blob { animation: none; }
+  .tile-ripple { display: none; }
+  .cc-badge, .cc-badge.out, .mh-nav-btn.active { animation: none; }
+  #rooms.slide-r, #rooms.slide-l { animation: none; }
+}
+
+/* Licznik „świeci n z m” w nagłówku pokoju (RoomHeader z wersji iOS) —
+   rozjaśnia się, gdy w pokoju coś świeci. */
+.group-count { transition: color 0.3s ease; font-variant-numeric: tabular-nums; }
+.group-count.has-on { color: rgba(255, 255, 255, 0.8); }

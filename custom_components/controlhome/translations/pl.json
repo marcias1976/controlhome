@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Controlhome",
+        "description": "Dodaje pozycję Controlhome w pasku bocznym. Pokoje, światła i czujniki pochodzą z obszarów Home Assistanta; w samym Home Assistancie nic się nie zmienia."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Controlhome jest już dodany."
+    }
+  },
+  "services": {
+    "off_timer": {
+      "name": "Wyłącz po czasie",
+      "description": "Po upływie czasu wyłącza podane encje. Używa tego aplikacja Controlhome; timer z tym samym kluczem zastępuje poprzedni.",
+      "fields": {
+        "key": {
+          "name": "Klucz",
+          "description": "Nazwa timera (encja albo room:<id>). Jeden timer na klucz."
+        },
+        "entity_id": {
+          "name": "Encje",
+          "description": "Encje do wyłączenia."
+        },
+        "minutes": {
+          "name": "Minuty",
+          "description": "Czas w minutach."
+        }
+      }
+    },
+    "cancel_off_timer": {
+      "name": "Anuluj timer wyłączenia",
+      "description": "Zatrzymuje odliczanie rozpoczęte z tym samym kluczem.",
+      "fields": {
+        "key": {
+          "name": "Klucz",
+          "description": "Nazwa timera podana przy starcie."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-preview/
+out/
+*.log
+.DS_Store
+# prywatne notatki i lokalne ustawienia narzędzi — nie do repozytorium
+docs/internal/
+.claude/
+.env

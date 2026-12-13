@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-preview
+out
+.git
+.github
+docs
+tests
+mock
+custom_components
+*.md
