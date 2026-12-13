@@ -41,12 +41,18 @@ Controlhome never changes anything in Home Assistant itself (areas, entities, na
 The integration serves the app from Home Assistant and adds **Controlhome** to the sidebar.
 You are logged in with your Home Assistant session – no extra login.
 
-**With HACS**
+**From the Marketplace (Home Assistant 2026.11 and newer)**
 
-1. HACS → ⋮ → *Custom repositories* → add `https://github.com/marcias1976/controlhome`, type *Integration*.
-2. Find **Controlhome** in HACS and download it.
+1. *Settings → Marketplace → Add from link* and enter `https://github.com/marcias1976/controlhome`
+   (Home Assistant may ask you to connect your GitHub account first).
+2. Install **Controlhome**.
 3. Restart Home Assistant.
 4. *Settings → Devices & services → Add integration →* **Controlhome**.
+
+**With HACS (Home Assistant older than 2026.11)**
+
+1. HACS → ⋮ → *Custom repositories* → add `https://github.com/marcias1976/controlhome`, type *Integration*.
+2. Download **Controlhome**, restart Home Assistant and add the integration as above.
 
 **Manually**
 
@@ -97,7 +103,7 @@ docker compose up -d       # nginx serving ./dist on port 8092
 
 ## Updating
 
-- **HACS**: update as usual, then restart Home Assistant.
+- **Marketplace / HACS**: update as usual, then restart Home Assistant.
 - **Docker**: `docker pull ghcr.io/marcias1976/controlhome:latest` and recreate the container.
 
 ## Where your settings live

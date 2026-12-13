@@ -34,12 +34,18 @@ Controlhome niczego nie zmienia w samym Home Assistancie.
 Integracja podaje aplikację z Home Assistanta i dodaje pozycję **Controlhome** w pasku bocznym.
 Logowanie jest wspólne z Home Assistantem.
 
-**Przez HACS**
+**Z Marketplace (Home Assistant 2026.11 i nowszy)**
 
-1. HACS → ⋮ → *Niestandardowe repozytoria* → dodaj `https://github.com/marcias1976/controlhome`, typ *Integracja*.
-2. Znajdź **Controlhome** w HACS i pobierz.
+1. *Ustawienia → Marketplace → Dodaj z linku* i wpisz `https://github.com/marcias1976/controlhome`
+   (Home Assistant może najpierw poprosić o połączenie z kontem GitHub).
+2. Zainstaluj **Controlhome**.
 3. Uruchom ponownie Home Assistanta.
 4. *Ustawienia → Urządzenia i usługi → Dodaj integrację →* **Controlhome**.
+
+**Przez HACS (Home Assistant starszy niż 2026.11)**
+
+1. HACS → ⋮ → *Niestandardowe repozytoria* → dodaj `https://github.com/marcias1976/controlhome`, typ *Integracja*.
+2. Pobierz **Controlhome**, uruchom ponownie Home Assistanta i dodaj integrację jak wyżej.
 
 **Ręcznie**
 
@@ -89,7 +95,7 @@ docker compose up -d       # nginx podaje ./dist na porcie 8092
 
 ## Aktualizacja
 
-- **HACS**: aktualizacja jak zwykle, potem restart Home Assistanta.
+- **Marketplace / HACS**: aktualizacja jak zwykle, potem restart Home Assistanta.
 - **Docker**: `docker pull ghcr.io/marcias1976/controlhome:latest` i odtworzenie kontenera.
 
 ## Kopia ustawień
