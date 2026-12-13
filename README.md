@@ -106,14 +106,10 @@ docker compose up -d       # nginx serving ./dist on port 8092
 - **Marketplace / HACS**: update as usual, then restart Home Assistant.
 - **Docker**: `docker pull ghcr.io/marcias1976/controlhome:latest` and recreate the container.
 
-## Where your settings live
+## Backup
 
-| Key in the HA user profile | Content |
-|---|---|
-| `controlhome2` | layout, rooms, colours, theme, scenes, remotes |
-| `controlhome2_bg` | wallpaper |
-
-*Settings ☰ → Rooms → Configuration* lets you download a backup file, restore it, or start from scratch.
+Settings are kept in your Home Assistant user profile. *Settings ☰ → Rooms → Configuration* lets you download
+a backup file, restore it, or start from scratch.
 
 ## Development
 

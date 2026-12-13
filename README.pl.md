@@ -101,7 +101,7 @@ docker compose up -d       # nginx podaje ./dist na porcie 8092
 ## Kopia ustawień
 
 *Ustawienia ☰ → Pokoje → Konfiguracja*: pobranie kopii do pliku, wczytanie kopii, start od zera.
-W profilu użytkownika HA aplikacja używa kluczy `controlhome2` (konfiguracja) i `controlhome2_bg` (tapeta).
+Ustawienia są przechowywane w profilu użytkownika Home Assistanta.
 
 ## Licencja
 
