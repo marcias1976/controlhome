@@ -6,7 +6,7 @@ import { AREAS, ENTITIES, SETTINGS, STATES } from '../../mock/fixture.mjs';
 const EN = [['Lampki nocne', 'Bedside lamps'], ['Taśma LED', 'LED strip'], ['Pilot TV', 'TV remote'], ['Wiadomości', 'News'], ['Wilgotność', 'Humidity'],
   ['Temperatura', 'Temperature'], ['Sypialnia', 'Bedroom'], ['Telewizor', 'TV'], ['Termostat', 'Thermostat'], ['Gniazdka', 'Sockets'], ['Gniazdko', 'Socket'],
   ['Kuchnia', 'Kitchen'], ['Wieczór', 'Evening'], ['Czajnik', 'Kettle'], ['Dzwonek', 'Doorbell'], ['Lampka', 'Lamp'], ['Roleta', 'Blind'], ['Kamera', 'Camera'],
-  ['Salon', 'Living room'], ['Ogród', 'Garden'], ['Sufit', 'Ceiling'], ['Słońce', 'Sun'], ['Blat', 'Countertop'], ['Okap', 'Hood'], ['Ruch', 'Motion'], ['Film', 'Movie'], ['Moc', 'Power'], ['Dom', 'Home']];
+  ['Salon', 'Living room'], ['Ogród', 'Garden'], ['Sufit', 'Ceiling'], ['Słońce', 'Sun'], ['Blat', 'Countertop'], ['Okap', 'Hood'], ['Ruch', 'Motion'], ['Film', 'Movie'], ['Moc', 'Power'], ['Dom', 'Home'], ['TVP', 'Channel 1']];
 const word = s => EN.reduce((t, [pl, en]) => t.split(pl).join(en), s);
 const tr = o => { for (const k of Object.keys(o)) { if (typeof o[k] === 'string') { if (!/^[a-z_]+\.[a-z0-9_]+$/.test(o[k])) o[k] = word(o[k]); } else if (o[k] && typeof o[k] === 'object') tr(o[k]); } return o; };
 tr(AREAS); tr(ENTITIES); tr(STATES);
