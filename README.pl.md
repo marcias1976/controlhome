@@ -58,25 +58,15 @@ Wymaga Home Assistanta 2024.7 lub nowszego.
 ### Sposób 2 – Docker
 
 Kontener podaje tylko pliki; z Home Assistantem łączy się bezpośrednio przeglądarka.
+Docker buduje obraz prosto z tego repozytorium:
 
 ```bash
-docker run -d --name controlhome --restart unless-stopped -p 8092:80 ghcr.io/marcias1976/controlhome:latest
-```
-
-albo Compose:
-
-```yaml
-services:
-  controlhome:
-    image: ghcr.io/marcias1976/controlhome:latest
-    container_name: controlhome
-    restart: unless-stopped
-    ports:
-      - "8092:80"
+docker build -t controlhome https://github.com/marcias1976/controlhome.git#v2.2.0
+docker run -d --name controlhome --restart unless-stopped -p 8092:80 controlhome
 ```
 
 Otwórz `http://<adres-serwera>:8092`, wpisz adres Home Assistanta i zaloguj się (strona logowania HA
-albo token długoterminowy). Obrazy są dla `amd64` i `arm64`.
+albo token długoterminowy).
 
 Warto wiedzieć:
 
@@ -96,7 +86,7 @@ docker compose up -d       # nginx podaje ./dist na porcie 8092
 ## Aktualizacja
 
 - **Marketplace / HACS**: aktualizacja jak zwykle, potem restart Home Assistanta.
-- **Docker**: `docker pull ghcr.io/marcias1976/controlhome:latest` i odtworzenie kontenera.
+- **Docker**: zbuduj obraz z nowego tagu i odtwórz kontener.
 
 ## Kopia ustawień
 

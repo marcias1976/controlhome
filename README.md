@@ -65,25 +65,15 @@ Requires Home Assistant 2024.7 or newer.
 ### Option 2 – Docker
 
 The container only serves static files; your browser connects to Home Assistant directly.
+Docker builds the image straight from this repository:
 
 ```bash
-docker run -d --name controlhome --restart unless-stopped -p 8092:80 ghcr.io/marcias1976/controlhome:latest
-```
-
-or with Compose:
-
-```yaml
-services:
-  controlhome:
-    image: ghcr.io/marcias1976/controlhome:latest
-    container_name: controlhome
-    restart: unless-stopped
-    ports:
-      - "8092:80"
+docker build -t controlhome https://github.com/marcias1976/controlhome.git#v2.2.0
+docker run -d --name controlhome --restart unless-stopped -p 8092:80 controlhome
 ```
 
 Open `http://<docker-host>:8092`, enter your Home Assistant address and log in (Home Assistant login page,
-or a long-lived access token). Images are published for `amd64` and `arm64`.
+or a long-lived access token).
 
 Things to know when running standalone:
 
@@ -104,7 +94,7 @@ docker compose up -d       # nginx serving ./dist on port 8092
 ## Updating
 
 - **Marketplace / HACS**: update as usual, then restart Home Assistant.
-- **Docker**: `docker pull ghcr.io/marcias1976/controlhome:latest` and recreate the container.
+- **Docker**: build the new tag and recreate the container.
 
 ## Backup
 
@@ -124,8 +114,8 @@ tests/e2e/run.sh interact   # browser tests (Playwright in Docker, against the f
 
 Stack: TypeScript, Vite, Lit, `home-assistant-js-websocket`. Code comments are mostly in Polish.
 
-Releases: bump `version` in `package.json`, run `npm run package`, commit, then push a tag `vX.Y.Z` –
-GitHub Actions publishes the Docker image and attaches `controlhome.zip` to the release.
+Releases: bump `version` in `package.json`, run `npm run package`, commit, tag `vX.Y.Z` and attach
+`controlhome.zip` (the content of `custom_components/controlhome/`) to the GitHub release.
 
 ## Credits and licence
 
